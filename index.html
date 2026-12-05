@@ -139,8 +139,9 @@ a{color:inherit}
 #bJust.has .ico,#bNom.has .ico{color:#34d399}
 .empbtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border-radius:18px;cursor:pointer;color:var(--text,#fff);font:inherit;background:linear-gradient(135deg,rgba(251,191,36,.14),rgba(245,158,11,.04));border:1px solid rgba(251,191,36,.35);transition:transform .2s,border-color .2s,box-shadow .2s;animation:rise .65s .05s var(--ease) both}
 .empbtn:hover{transform:translateY(-1px);border-color:rgba(251,191,36,.6);box-shadow:0 12px 30px -14px rgba(251,191,36,.6)}
-.empbtn .ei{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;background:linear-gradient(135deg,#fbbf24,#f59e0b);box-shadow:0 8px 20px -8px rgba(251,191,36,.9)}
-.empbtn .ei .ico{width:20px;height:20px;color:#1c1203}
+.empbtn .ei{width:44px;height:44px;display:grid;place-items:center;flex:none}
+.empbtn .ei img{width:44px;height:44px;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(251,191,36,.35));transition:transform .3s var(--spring)}
+.empbtn:hover .ei img{transform:rotate(-6deg) scale(1.08)}
 .empbtn .et{flex:1;min-width:0}
 .empbtn b{display:block;font-size:14px;letter-spacing:-.01em}
 .empbtn small{display:block;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -222,6 +223,9 @@ body.gestor .file .fn a{cursor:pointer}
 .burst{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;pointer-events:none;animation:burst .7s var(--ease) forwards}
 @keyframes burst{from{transform:rotate(var(--a)) translateY(0) scale(1);opacity:1}to{transform:rotate(var(--a)) translateY(-34px) scale(0);opacity:0}}
 .emo{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:rgba(255,255,255,.06);border:1px solid var(--line);flex:none;transition:transform .3s var(--spring)}
+.emo img{width:36px;height:36px;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
+.emos button{display:grid;place-items:center}
+.emos button img{width:32px;height:32px;object-fit:contain;pointer-events:none}
 .card:hover .emo{transform:rotate(-6deg) scale(1.06)}
 .body{min-width:0;cursor:pointer}
 .body h3{margin:0;font-size:15.5px;font-weight:700;letter-spacing:-.01em;transition:color .3s;word-break:break-word}
@@ -349,7 +353,9 @@ body.gestor .file .fn a{cursor:pointer}
   .hinfo h1{font-size:19px}
   .acts .iconbtn{width:34px;height:34px}
   .card{column-gap:10px;grid-template-columns:auto 1fr auto}
-  .card .emo{display:none}
+  .card .emo{width:38px;height:38px;border-radius:12px}
+  .card .emo img{width:31px;height:31px}
+  .card{grid-template-columns:auto auto 1fr auto}
   .seg button{padding:8px 10px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
@@ -412,7 +418,7 @@ body.gestor .file .fn a{cursor:pointer}
       <button class="iconbtn" id="bRefresh" title="Actualizar"><svg class="ico"><use href="#i-refresh"/></svg></button>
     </div>
 
-    <button class="empbtn" id="bEmp"><span class="ei"><svg class="ico"><use href="#i-brief"/></svg></span><span class="et"><b>Documentación de la empresa</b><small id="eSub">DNI, licencias, modelos censales… siempre a mano</small></span><svg class="ico ea"><use href="#i-right"/></svg></button>
+    <button class="empbtn" id="bEmp"><span class="ei"><img src="iconos/empresa.png" alt=""></span><span class="et"><b>Documentación de la empresa</b><small id="eSub">DNI, licencias, modelos censales… siempre a mano</small></span><svg class="ico ea"><use href="#i-right"/></svg></button>
 
     <div class="hero glass">
       <div class="ring" id="ring">
@@ -567,7 +573,11 @@ const NOMS = ['__nom1', '__nom2', '__nom3']; // nóminas de cada mes del trimest
 const EMP = '__emp'; // documentación general de la empresa (igual en todos los trimestres)
 const ESPECIAL = id => id === JUST || id === EMP || NOMS.includes(id);
 const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
-const EMOS = ['📄','🧾','🏠','📱','📡','🛒','👤','💶','🏦','⚡','💧','📞','🚗','🧮','📦','💼','🛠️','⛽'];
+// Iconos 3D: los emojis antiguos se pintan con su imagen; los nuevos se guardan como "i:nombre"
+const ICONOS = { '📄':'documento','🧾':'factura','🏠':'local','📱':'movil','📡':'antena','🛒':'carrito','👤':'cliente','💶':'dinero','🏦':'banco','⚡':'luz','💧':'agua','📞':'telefono','🚗':'furgoneta','🧮':'calculadora','📦':'paquete','💼':'maletin','🛠️':'herramientas','⛽':'combustible',
+  'i:iva':'iva','i:comisiones':'comisiones','i:router':'router','i:datafono':'datafono','i:alquiler':'alquiler','i:nomina':'nomina','i:seguro':'seguro','i:publicidad':'publicidad' };
+const EMOS = ['📄','🧾','i:iva','🏠','i:alquiler','📱','📡','i:router','i:comisiones','🛒','👤','💶','i:datafono','🏦','i:nomina','⚡','💧','📞','🚗','⛽','🧮','📦','💼','🛠️','i:seguro','i:publicidad'];
+const icoHTML = v => ICONOS[v] ? `<img src="iconos/${ICONOS[v]}.png" alt="" loading="lazy" draggable="false">` : esc(v || '📄');
 const QN = ['1er','2º','3er','4º'];
 const QM = ['Enero – Marzo','Abril – Junio','Julio – Septiembre','Octubre – Diciembre'];
 const QS = ['Ene–Mar','Abr–Jun','Jul–Sep','Oct–Dic'];
@@ -817,7 +827,7 @@ function cardHTML(t, i){
   const fecha = t.hecho && t.fechaHecho ? new Date(t.fechaHecho).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }) : '';
   return `<article class="card glass${t.hecho ? ' done' : ''}${t.hecho && t.gestor ? ' gestor' : ''}${open ? ' open' : ''}" data-id="${t.id}" style="${i >= 0 ? `animation-delay:${Math.min(i, 12) * 45}ms` : ''}">
     <button class="chk" data-act="chk" aria-label="${t.hecho ? 'Desmarcar' : 'Marcar como hecha'}"><svg viewBox="0 0 34 34"><circle class="c" cx="17" cy="17" r="15"/><path class="t" d="M10.5 17.5l4.2 4.2 8.8-9"/></svg></button>
-    <div class="emo">${esc(t.icono || '📄')}</div>
+    <div class="emo">${icoHTML(t.icono || '📄')}</div>
     <div class="body" data-act="open">
       <h3>${esc(t.titulo)}</h3>
       ${t.notas ? `<p>${esc(t.notas)}</p>` : ''}
@@ -1124,11 +1134,11 @@ function openTask(t){
   const {y, q} = triParts(S.tri);
   $('#mtSub').textContent = t ? 'Cambia lo que necesites' : `Algo que reunir para el ${QN[q-1]} trimestre ${y}`;
   $('#tTit').value = t ? t.titulo : ''; $('#tNot').value = t ? t.notas : '';
-  $('#emos').innerHTML = EMOS.map(e => `<button type="button" class="${e === emoSel ? 'on' : ''}">${e}</button>`).join('');
+  $('#emos').innerHTML = EMOS.map(e => `<button type="button" data-v="${esc(e)}" class="${e === emoSel ? 'on' : ''}">${icoHTML(e)}</button>`).join('');
   openM('#mTask');
   if (matchMedia('(hover:hover)').matches) setTimeout(() => $('#tTit').focus(), 250);
 }
-$('#emos').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; emoSel = b.textContent; $$('#emos button').forEach(x => x.classList.toggle('on', x === b)); });
+$('#emos').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; emoSel = b.dataset.v; $$('#emos button').forEach(x => x.classList.toggle('on', x === b)); });
 $('#fTask').addEventListener('submit', async e => {
   e.preventDefault();
   const titulo = $('#tTit').value.trim(), notas = $('#tNot').value.trim(); if (!titulo) return;
