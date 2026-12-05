@@ -848,6 +848,8 @@ async function entra(j){
   $('#comoBar').hidden = !j.como; if (j.como) $('#comoNom').textContent = S.nombre;
   $('#login').hidden = true; $('#app').hidden = false;
   loadTri(S.tri);
+  // Al entrar como admin se propone eliminar lo caducado; nunca se borra sin tu confirmación.
+  if (S.rol === 'admin' && !S.panel) setTimeout(() => revisaCaducados(), 1500);
 }
 async function showApp(){
   let ya = false; try{ ya = sessionStorage.getItem('tri_log') === '1'; sessionStorage.setItem('tri_log', '1'); }catch(e){}
@@ -1471,7 +1473,6 @@ async function ajPaneles(){
     <button type="button" class="btn primary" id="pNuevo" style="width:100%;padding:13px;justify-content:center;margin-top:4px">＋ Nuevo subpanel</button>`;
   $('#pNuevo').onclick = () => panForm();
   $('#pVer').onclick = () => { const l = $('#pLista'); l.hidden = !l.hidden; };
-  revisaCaducados();
   const v = $('#pVinc'); if (v) v.onclick = vincular;
   el.querySelectorAll('[data-pa]').forEach(b => b.onclick = () => {
     const p = PANS.find(x => x.id === b.dataset.id); if (!p) return;
