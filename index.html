@@ -878,7 +878,7 @@ function llaveModal(modo){
   const nfc = 'NDEFReader' in window, par = modo && modo !== 'add' ? modo : '';
   if (!nfc && !modo) return llaveQr();
   gen(`<h2>🔑 ${par ? 'Pasa la llave para el otro dispositivo' : modo === 'add' ? 'Añadir otra llave' : 'Entrar con llave NFC'}</h2>
-    <p class="sub">Pulsa el botón y acerca tu llave a la parte de atrás del móvil.</p>
+    <p class="sub">Acerca tu llave a la parte de atrás del móvil.</p>
     <div style="display:grid;gap:10px">
       <button class="btn primary" id="lvLeer" style="padding:14px;justify-content:center">📡 Leer llave NFC</button>
       ${modo ? '' : '<button class="btn" id="lvQr" style="padding:14px;justify-content:center">📱 Pasarla con otro móvil (QR)</button>'}
@@ -909,6 +909,7 @@ function llaveModal(modo){
       }catch(e){ ocupado = false; const s2 = $('#lvSt'); if (s2) s2.textContent = '⚠️ ' + e.message; }
     };
   };
+  if (nfc) $('#lvLeer').click(); // la lectura empieza sola al abrirse la ventana
 }
 async function llaveEntra(r){ closeM(); guardaToken(r); toast(r.nueva ? '🔑 Llave guardada: desde ahora se pedirá siempre esta' : 'Hola, administrador 👋'); await entra(r); }
 async function llaveQr(){
