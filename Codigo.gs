@@ -44,7 +44,7 @@ const ACCIONES = {
   copiar: copiar_,
   subir: subir_,
   borrarArchivo: borrarArchivo_,
-  carpeta: (r) => ({ ok: true, url: carpetaTri_(r.tri, true).getUrl() })
+  carpeta: (r) => ({ ok: true, url: (r.sub === 'justificantes' ? carpetaJust_(r.tri) : carpetaTri_(r.tri, true)).getUrl() })
 };
 
 /* ---------- Claves ---------- */
@@ -176,7 +176,10 @@ function actualiza_(id, fn) {
 }
 
 /* ---------- Archivos ---------- */
+const JUST = '__just'; // justificantes presentados del trimestre (los que entrega el gestor)
+
 function subir_(r) {
+  if (String(r.tareaId) === JUST) return subirJust_(r);
   const tarea = filas_('Tareas', H_TAREAS).find(t => t.id === String(r.tareaId));
   if (!tarea) throw new Error('Tarea no encontrada');
   const carpeta = carpetaTri_(tarea.trimestre, true);
@@ -188,6 +191,25 @@ function subir_(r) {
   const a = { id: uid_(), tareaId: tarea.id, trimestre: tarea.trimestre, nombre: r.nombre, fileId: f.getId(), url: f.getUrl(), mime: r.mime || '', size: bytes.length, fecha: new Date() };
   hoja_('Archivos', H_ARCH).appendRow(H_ARCH.map(h => a[h]));
   return { ok: true, archivo: limpia_(a), carpeta: carpeta.getUrl() };
+}
+
+function subirJust_(r) {
+  const tri = String(r.tri || '');
+  const carpeta = carpetaJust_(tri);
+  const bytes = Utilities.base64Decode(r.data);
+  const nombre = String(r.nombre).replace(/[\\/:*?"<>|]/g, '_');
+  const f = carpeta.createFile(Utilities.newBlob(bytes, r.mime || 'application/octet-stream', nombre));
+  f.setDescription('Justificante presentado · Trimestre ' + tri);
+  const a = { id: uid_(), tareaId: JUST, trimestre: tri, nombre: r.nombre, fileId: f.getId(), url: f.getUrl(), mime: r.mime || '', size: bytes.length, fecha: new Date() };
+  hoja_('Archivos', H_ARCH).appendRow(H_ARCH.map(h => a[h]));
+  return { ok: true, archivo: limpia_(a), carpeta: carpetaTri_(tri, true).getUrl() };
+}
+
+/** Subcarpeta "Justificantes" dentro de la carpeta del trimestre. */
+function carpetaJust_(tri) {
+  const padre = carpetaTri_(tri, true);
+  const it = padre.getFoldersByName('Justificantes');
+  return it.hasNext() ? it.next() : padre.createFolder('Justificantes');
 }
 
 function borrarArchivo_(r) {
