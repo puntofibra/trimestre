@@ -2,13 +2,17 @@
  * TRIMESTRES IVA — FuturMovil
  * Backend API (Apps Script) para https://puntofibra.github.io/trimestre/
  * Hoja: trimestre  ·  Pestañas: clave, Tareas, Archivos
- * Claves válidas: cualquier celda de la columna A de la pestaña "clave".
+ * Contraseñas: pestaña "Ajustes" (Mi contraseña / Contraseña del gestor). Si "Mi contraseña"
+ * está vacía, valen como mías las claves de la columna A de la pestaña "clave" (modo antiguo).
+ * Registro de entradas y cambios: pestaña "Accesos".
  * Implementar como App web → Ejecutar como: Yo · Acceso: Cualquier usuario.
  */
 
 const SHEET_ID = '1lQwinJ1teQQx1Hf3VveZiaagdeJ40w-q9TiP1nXdViE';
 const H_TAREAS = ['id', 'trimestre', 'titulo', 'notas', 'icono', 'hecho', 'fechaHecho', 'orden', 'creado', 'gestor', 'fechaGestor'];
 const H_ARCH = ['id', 'tareaId', 'trimestre', 'nombre', 'fileId', 'url', 'mime', 'size', 'fecha'];
+const H_ACC = ['fecha', 'quien', 'accion', 'detalle', 'dispositivo'];
+const AJ_ADMIN = 'Mi contraseña', AJ_GESTOR = 'Contraseña del gestor';
 
 /* ---------- Entrada ---------- */
 function doGet(e) {
@@ -19,10 +23,13 @@ function doPost(e) {
   let req = {};
   try { req = JSON.parse(e.postData.contents || '{}'); } catch (err) { return out_({ ok: false, error: 'JSON inválido' }); }
   try {
-    if (!claveValida_(req.pass)) return out_({ ok: false, error: 'CLAVE', msg: 'Clave incorrecta' });
+    const rol = rol_(req.pass);
+    if (!rol) return out_({ ok: false, error: 'CLAVE', msg: 'Clave incorrecta' });
+    req._rol = rol;
     const fn = ACCIONES[req.accion];
     if (!fn) return out_({ ok: false, error: 'Acción desconocida: ' + req.accion });
-    const lectura = ['login', 'datos'].indexOf(req.accion) >= 0;
+    if (['ajustesVer', 'ajustesGuardar'].indexOf(req.accion) >= 0 && rol !== 'admin') return out_({ ok: false, error: 'Solo el administrador puede abrir los ajustes' });
+    const lectura = ['datos', 'ajustesVer'].indexOf(req.accion) >= 0;
     if (lectura) return out_(fn(req));
     const lock = LockService.getScriptLock();
     lock.waitLock(20000);
@@ -33,7 +40,9 @@ function doPost(e) {
 }
 
 const ACCIONES = {
-  login: () => ({ ok: true }),
+  login: (r) => { if (r.registrar) log_(r, 'Entrada', ''); return { ok: true, rol: r._rol }; },
+  ajustesVer: ajustesVer_,
+  ajustesGuardar: ajustesGuardar_,
   datos: datos_,
   add: add_,
   edit: edit_,
@@ -47,15 +56,83 @@ const ACCIONES = {
   carpeta: (r) => ({ ok: true, url: (r.sub === 'justificantes' ? carpetaJust_(r.tri) : r.sub === 'nominas' ? carpetaSub_(r.tri, 'Nóminas') : r.sub === 'empresa' ? carpetaEmp_() : carpetaTri_(r.tri, true)).getUrl() })
 };
 
-/* ---------- Claves ---------- */
-function claveValida_(pass) {
+/* ---------- Claves y ajustes ---------- */
+/** 'admin', 'gestor' o null. */
+function rol_(pass) {
   pass = String(pass || '').trim();
-  if (!pass) return false;
-  const sh = ss_().getSheetByName('clave');
-  if (!sh || sh.getLastRow() < 1) return false;
-  const vals = sh.getRange(1, 1, sh.getLastRow(), 1).getDisplayValues();
-  return vals.some(r => String(r[0]).trim() !== '' && String(r[0]).trim() === pass);
+  if (!pass) return null;
+  const aj = ajustes_();
+  if (aj.admin) { if (pass === aj.admin) return 'admin'; }
+  else if (clavesAntiguas_().indexOf(pass) >= 0) return 'admin';
+  if (aj.gestor && pass === aj.gestor) return 'gestor';
+  return null;
 }
+
+function clavesAntiguas_() {
+  const sh = ss_().getSheetByName('clave');
+  if (!sh || sh.getLastRow() < 1) return [];
+  return sh.getRange(1, 1, sh.getLastRow(), 1).getDisplayValues().map(r => String(r[0]).trim()).filter(String);
+}
+
+function hojaAjustes_() {
+  const ss = ss_();
+  let sh = ss.getSheetByName('Ajustes');
+  if (!sh) {
+    sh = ss.insertSheet('Ajustes');
+    sh.getRange(1, 1, 3, 2).setValues([['Ajuste', 'Valor'], [AJ_ADMIN, ''], [AJ_GESTOR, '']]);
+    sh.getRange(1, 1, 1, 2).setFontWeight('bold').setBackground('#1e1b4b').setFontColor('#ffffff');
+    sh.getRange('B:B').setNumberFormat('@');
+    sh.setColumnWidth(1, 200); sh.setColumnWidth(2, 260);
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+function ajustes_() {
+  const sh = hojaAjustes_();
+  const vals = sh.getRange(1, 1, Math.max(sh.getLastRow(), 1), 2).getDisplayValues();
+  const get = k => { const f = vals.find(r => String(r[0]).trim() === k); return f ? String(f[1]).trim() : ''; };
+  return { admin: get(AJ_ADMIN), gestor: get(AJ_GESTOR) };
+}
+
+function setAjuste_(k, v) {
+  const sh = hojaAjustes_();
+  const vals = sh.getRange(1, 1, Math.max(sh.getLastRow(), 1), 1).getDisplayValues();
+  const i = vals.findIndex(r => String(r[0]).trim() === k);
+  if (i >= 0) sh.getRange(i + 1, 2).setValue(v);
+  else sh.appendRow([k, v]);
+}
+
+function ajustesVer_(r) {
+  const aj = ajustes_();
+  const sh = hoja_('Accesos', H_ACC);
+  const n = sh.getLastRow() - 1;
+  const desde = Math.max(2, sh.getLastRow() - 299);
+  const filas = n > 0 ? sh.getRange(desde, 1, sh.getLastRow() - desde + 1, H_ACC.length).getValues() : [];
+  const registro = filas.reverse().map(f => ({ fecha: f[0] instanceof Date ? f[0].toISOString() : String(f[0]), quien: f[1], accion: f[2], detalle: f[3], dispositivo: f[4] }));
+  return { ok: true, admin: aj.admin || r.pass, gestor: aj.gestor, registro: registro };
+}
+
+function ajustesGuardar_(r) {
+  const admin = String(r.admin || '').trim(), gestor = String(r.gestor || '').trim();
+  if (admin.length < 4) throw new Error('Tu contraseña debe tener al menos 4 caracteres');
+  if (gestor && gestor.length < 4) throw new Error('La contraseña del gestor debe tener al menos 4 caracteres');
+  if (gestor && gestor === admin) throw new Error('Las dos contraseñas tienen que ser distintas');
+  const aj = ajustes_();
+  if (admin !== (aj.admin || r.pass)) { setAjuste_(AJ_ADMIN, admin); log_(r, 'Ajustes', 'Cambió su contraseña'); }
+  else if (!aj.admin) setAjuste_(AJ_ADMIN, admin);
+  if (gestor !== aj.gestor) { setAjuste_(AJ_GESTOR, gestor); log_(r, 'Ajustes', gestor ? 'Cambió la contraseña del gestor' : 'Quitó la contraseña del gestor'); }
+  return { ok: true };
+}
+
+/** Apunta en la pestaña "Accesos" quién hizo qué. */
+function log_(r, accion, detalle) {
+  try {
+    hoja_('Accesos', H_ACC).appendRow([new Date(), r._rol === 'gestor' ? 'Gestor' : 'Yo', accion, String(detalle || '').slice(0, 300), String(r.disp || '').slice(0, 80)]);
+  } catch (e) {}
+}
+
+const NOMBRE_ESP_ = { __just: 'Justificantes', __nom1: 'Nóminas', __nom2: 'Nóminas', __nom3: 'Nóminas', __emp: 'Documentación de la empresa' };
 
 /* ---------- Lectura ---------- */
 function datos_(r) {
@@ -112,6 +189,7 @@ function gestor_(r) {
   return actualiza_(r.id, t => {
     t.gestor = !!r.gestor;
     t.fechaGestor = r.gestor ? new Date() : '';
+    log_(r, r.gestor ? 'Marcó descargado' : 'Desmarcó descargado', t.titulo + ' · ' + String(t.trimestre).replace('-', ' '));
   });
 }
 
@@ -182,6 +260,14 @@ const EMP = '__emp'; // documentación general de la empresa (no va por trimestr
 const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 
 function subir_(r) {
+  const res = subirReal_(r);
+  const a = res.archivo;
+  const donde = NOMBRE_ESP_[a.tareaId] || ((filas_('Tareas', H_TAREAS).find(t => t.id === a.tareaId) || {}).titulo || 'Tarea');
+  log_(r, 'Subió documento', a.nombre + ' · ' + donde + (a.trimestre === 'GENERAL' ? '' : ' · ' + a.trimestre.replace('-', ' ')));
+  return res;
+}
+
+function subirReal_(r) {
   if (String(r.tareaId) === EMP) return subirEmp_(r);
   if (String(r.tareaId) === JUST || NOMS.indexOf(String(r.tareaId)) >= 0) return subirJust_(r);
   const tarea = filas_('Tareas', H_TAREAS).find(t => t.id === String(r.tareaId));
@@ -255,6 +341,7 @@ function borrarArchivo_(r) {
     if (String(data[i][0]) === String(r.id)) {
       try { DriveApp.getFileById(data[i][4]).setTrashed(true); } catch (e) {}
       sh.deleteRow(i + 1);
+      log_(r, 'Quitó documento', String(data[i][3]) + (NOMBRE_ESP_[String(data[i][1])] ? ' · ' + NOMBRE_ESP_[String(data[i][1])] : '') + (String(data[i][2]) === 'GENERAL' ? '' : ' · ' + String(data[i][2]).replace('-', ' ')));
       return { ok: true };
     }
   }

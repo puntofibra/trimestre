@@ -148,6 +148,27 @@ a{color:inherit}
 #mJust.emp .jic{background:linear-gradient(135deg,rgba(251,191,36,.25),rgba(245,158,11,.08));border-color:rgba(251,191,36,.4)}
 #mJust.emp .jic .ico{color:#fbbf24}
 #mJust.emp .jstate.ok{background:rgba(251,191,36,.1);border-color:rgba(251,191,36,.35);color:#fde68a}
+.rolchip{display:none;font-size:11px;font-weight:800;padding:3px 8px;border-radius:8px;background:rgba(56,189,248,.15);color:#7dd3fc;border:1px solid rgba(56,189,248,.35);margin-left:6px;vertical-align:middle}
+body.gestor .rolchip{display:inline-block}
+body.gestor #bAjustes{display:none}
+.ajsec{margin:0 0 20px}
+.ajsec h3{margin:0 0 4px;font-size:15px}
+.ajsec .hint{color:var(--muted);font-size:13px;margin:0 0 12px}
+.pw{position:relative}
+.pw input{padding-right:52px}
+.pw .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:40px;height:40px}
+.regf{display:flex;gap:6px;margin:0 0 10px}
+.regf button{padding:7px 12px;border-radius:10px;font-size:12px;font-weight:700;color:var(--muted);border:1px solid var(--line2);background:transparent}
+.regf button.on{color:#fff;background:rgba(124,92,255,.25);border-color:rgba(124,92,255,.55)}
+.reg{display:flex;flex-direction:column;gap:6px;max-height:340px;overflow:auto;padding-right:2px}
+.ri{display:flex;gap:10px;align-items:flex-start;padding:9px 11px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid var(--line)}
+.ri .who{flex:none;font-size:11px;font-weight:800;padding:3px 7px;border-radius:7px;margin-top:1px}
+.ri .who.yo{background:rgba(124,92,255,.2);color:#c4b5fd}
+.ri .who.ge{background:rgba(56,189,248,.18);color:#7dd3fc}
+.ri .tx{flex:1;min-width:0;font-size:13px}
+.ri .tx b{font-weight:700}
+.ri .tx small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ri .tm{flex:none;color:var(--muted);font-size:11.5px;text-align:right}
 .mes{margin:0 0 14px}
 .mes:last-child{margin-bottom:0}
 .mes h4{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:13px;font-weight:800;letter-spacing:.02em}
@@ -356,6 +377,8 @@ a{color:inherit}
   <symbol id="i-seal" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="m9 14 2 2 4-4"/></symbol>
   <symbol id="i-team" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14a6.5 6.5 0 0 1 3.5 6"/></symbol>
   <symbol id="i-brief" viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="13" rx="2.5"/><path d="M8.5 7V5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v2M2.5 13h19M11 12h2v2h-2z"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
   <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M3 21v-5h5"/></symbol>
@@ -380,7 +403,7 @@ a{color:inherit}
   <aside class="side">
     <div class="brand">
       <img src="icon.svg" alt="">
-      <div><b>Trimestres IVA</b><small>FuturMovil</small></div>
+      <div><b>Trimestres IVA<span class="rolchip">GESTOR</span></b><small>FuturMovil</small></div>
       <div class="sp"></div>
       <i class="sync" id="sync" title="Sincronizado"></i>
       <button class="iconbtn" id="bRefresh" title="Actualizar"><svg class="ico"><use href="#i-refresh"/></svg></button>
@@ -417,6 +440,7 @@ a{color:inherit}
       <button class="btn sm" id="bCopy"><svg class="ico"><use href="#i-copy"/></svg>Traer del trimestre anterior</button>
       <button class="btn sm" id="bInstall" hidden><svg class="ico"><use href="#i-down"/></svg>Instalar app</button>
       <button class="btn sm" id="bIos" hidden><svg class="ico"><use href="#i-phone"/></svg>Instalar en iPhone</button>
+      <button class="btn sm" id="bAjustes"><svg class="ico"><use href="#i-gear"/></svg>Ajustes</button>
       <button class="btn sm ghost" id="bOut"><svg class="ico"><use href="#i-out"/></svg>Salir</button>
     </div>
   </aside>
@@ -475,6 +499,31 @@ a{color:inherit}
   </div>
 </div>
 
+<div class="ov" id="mAj">
+  <form class="sheet" id="fAj" autocomplete="on">
+    <div class="grab"></div>
+    <h2>Ajustes</h2>
+    <p class="sub">Contraseñas de acceso y registro de quién entra</p>
+    <input type="text" name="username" autocomplete="username" value="Trimestres IVA FuturMovil" hidden>
+    <div class="ajsec">
+      <h3>Contraseñas</h3>
+      <p class="hint">Son independientes: si cambias una, la otra sigue funcionando. Se guardan en la pestaña «Ajustes» del Sheet.</p>
+      <label for="aAdmin">Mi contraseña</label>
+      <div class="field pw"><input id="aAdmin" type="password" autocomplete="new-password" required minlength="4"><button type="button" class="iconbtn eye" data-eye="aAdmin" title="Mostrar"><svg class="ico"><use href="#i-eye"/></svg></button></div>
+      <label for="aGestor">Contraseña del gestor</label>
+      <div class="field pw"><input id="aGestor" type="password" autocomplete="off" placeholder="Sin contraseña: el gestor no puede entrar"><button type="button" class="iconbtn eye" data-eye="aGestor" title="Mostrar"><svg class="ico"><use href="#i-eye"/></svg></button></div>
+      <button type="submit" class="btn primary" id="aSave" style="width:100%;padding:13px">Guardar contraseñas</button>
+    </div>
+    <div class="ajsec">
+      <h3>Registro de accesos</h3>
+      <p class="hint">Cada vez que alguien entra, sube o quita un documento queda apuntado aquí (y en la pestaña «Accesos» del Sheet).</p>
+      <div class="regf" id="regf"><button type="button" data-q="" class="on">Todos</button><button type="button" data-q="Yo">Yo</button><button type="button" data-q="Gestor">Gestor</button></div>
+      <div class="reg" id="reg"></div>
+    </div>
+    <div class="foot"><button type="button" class="btn" data-close>Cerrar</button></div>
+  </form>
+</div>
+
 <div class="ov" id="mConf">
   <div class="sheet">
     <div class="grab"></div>
@@ -528,6 +577,7 @@ const LS = {
 };
 const S = {
   pass: LS.get('tri_pass', ''),
+  rol: LS.get('tri_rol', 'admin'),
   tri: defaultTri(),
   year: 0,
   tareas: [], archivos: [], resumen: {}, carpeta: '',
@@ -558,7 +608,7 @@ function deadline(t){
 async function api(accion, data = {}){
   setSync('busy');
   try{
-    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ accion, pass: S.pass, ...data }) });
+    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ accion, pass: S.pass, disp: disp(), ...data }) });
     const j = await r.json();
     if (!j.ok){
       if (j.error === 'CLAVE'){ logout(true); throw new Error('Clave incorrecta'); }
@@ -579,7 +629,7 @@ async function uploadXHR(payload, onProg){
   let p = 0; onProg(0.02);
   const t = setInterval(() => { p = Math.min(0.92, p + (0.95 - p) * 0.08); onProg(p); }, 250);
   try{
-    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ accion: 'subir', pass: S.pass, ...payload }) });
+    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ accion: 'subir', pass: S.pass, disp: disp(), ...payload }) });
     const j = await r.json();
     if (!j.ok) throw new Error(j.error === 'CLAVE' ? 'Clave incorrecta' : (j.error || 'Error'));
     onProg(1);
@@ -596,8 +646,9 @@ $('#lform').addEventListener('submit', async e => {
   const b = $('#lbtn'); b.disabled = true; b.textContent = 'Comprobando…'; $('#lerr').textContent = '';
   try{
     S.pass = p;
-    await api('login');
-    LS.set('tri_pass', p);
+    const j = await api('login', { registrar: true, disp: disp() });
+    LS.set('tri_pass', p); setRol(j.rol);
+    try{ sessionStorage.setItem('tri_log', '1'); }catch(e){}
     showApp();
   }catch(err){
     S.pass = '';
@@ -607,14 +658,26 @@ $('#lform').addEventListener('submit', async e => {
   }finally{ b.disabled = false; b.textContent = 'Entrar'; }
 });
 function logout(silent){
-  S.pass = ''; LS.del('tri_pass');
+  S.pass = ''; LS.del('tri_pass'); LS.del('tri_rol');
   $('#app').hidden = true; $('#login').hidden = false; $('#lpass').value = '';
   if (silent) $('#lerr').textContent = 'Tu clave ya no es válida, vuelve a entrar';
   setTimeout(() => $('#lpass').focus(), 100);
 }
 function showApp(){
   $('#login').hidden = true; $('#app').hidden = false;
+  setRol(S.rol);
   loadTri(S.tri);
+  // Una entrada por sesión en el registro (al abrir la app con la clave ya guardada)
+  let ya = false; try{ ya = sessionStorage.getItem('tri_log') === '1'; sessionStorage.setItem('tri_log', '1'); }catch(e){}
+  if (!ya) api('login', { registrar: true, disp: disp() }).then(j => setRol(j.rol)).catch(() => {});
+}
+function setRol(r){ S.rol = r || 'admin'; LS.set('tri_rol', S.rol); document.body.classList.toggle('gestor', S.rol === 'gestor'); }
+function disp(){
+  const u = navigator.userAgent;
+  const so = /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) ? 'iPad' : /Android/.test(u) ? 'Android' : /Windows/.test(u) ? 'Windows' : /Mac/.test(u) ? 'Mac' : /Linux/.test(u) ? 'Linux' : 'Otro';
+  const nav = /Edg\//.test(u) ? 'Edge' : /SamsungBrowser/.test(u) ? 'Samsung Internet' : /CriOS|Chrome\//.test(u) ? 'Chrome' : /FxiOS|Firefox\//.test(u) ? 'Firefox' : /Safari\//.test(u) ? 'Safari' : 'Navegador';
+  const app = matchMedia('(display-mode: standalone)').matches || navigator.standalone ? ' (app)' : '';
+  return so + ' · ' + nav + app;
 }
 
 /* ======================== CARGA ======================== */
@@ -986,6 +1049,47 @@ $('#jList').addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if (!el) return;
   if (el.dataset.act === 'jup') pickFiles(el.dataset.box);
   if (el.dataset.act === 'delf'){ const fid = el.closest('.file').dataset.fid, a = S.archivos.find(x => String(x.id) === fid); confirmar(box === 'just' ? '¿Quitar justificante?' : box === 'emp' ? '¿Quitar documento?' : '¿Quitar nómina?', `“${a.nombre}” irá a la papelera de tu Google Drive (se puede recuperar).`, () => borrarArchivo(a), 'Quitar'); }
+});
+
+/* ---------- Ajustes ---------- */
+let REG = [], regQ = '';
+async function abrirAjustes(){
+  $('#aAdmin').value = ''; $('#aGestor').value = ''; $('#reg').innerHTML = '<div class="skel" style="height:54px"></div>';
+  openM('#mAj');
+  try{
+    const j = await api('ajustesVer');
+    $('#aAdmin').value = j.admin || ''; $('#aGestor').value = j.gestor || '';
+    REG = j.registro || []; renderReg();
+  }catch(e){ $('#reg').innerHTML = ''; toast('No se pudieron cargar los ajustes: ' + e.message, 'err'); }
+}
+function cuando(iso){
+  const d = new Date(iso); if (isNaN(d)) return '';
+  const hoy = new Date(); hoy.setHours(0,0,0,0);
+  const dia = new Date(d); dia.setHours(0,0,0,0);
+  const dd = Math.round((hoy - dia) / 864e5);
+  const h = d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+  return dd === 0 ? 'Hoy ' + h : dd === 1 ? 'Ayer ' + h : d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: d.getFullYear() !== hoy.getFullYear() ? 'numeric' : undefined }) + ' ' + h;
+}
+function renderReg(){
+  const fs = REG.filter(r => !regQ || r.quien === regQ);
+  const ic = { 'Entrada': '🔑', 'Subió documento': '📎', 'Quitó documento': '🗑️', 'Marcó descargado': '✅', 'Desmarcó descargado': '↩️', 'Ajustes': '⚙️' };
+  $('#reg').innerHTML = fs.length ? fs.map(r => `<div class="ri"><span class="who ${r.quien === 'Gestor' ? 'ge' : 'yo'}">${esc(r.quien)}</span><div class="tx"><b>${ic[r.accion] || '•'} ${esc(r.accion)}</b>${r.detalle ? `<small>${esc(r.detalle)}</small>` : ''}${r.dispositivo ? `<small>${esc(r.dispositivo)}</small>` : ''}</div><span class="tm">${esc(cuando(r.fecha))}</span></div>`).join('') : `<div class="empty" style="padding:18px"><p>${regQ === 'Gestor' ? 'El gestor todavía no ha entrado' : 'Aún no hay nada en el registro'}</p></div>`;
+}
+$('#bAjustes').onclick = abrirAjustes;
+$('#regf').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; regQ = b.dataset.q; $$('#regf button').forEach(x => x.classList.toggle('on', x === b)); renderReg(); });
+$('#fAj').addEventListener('click', e => { const b = e.target.closest('[data-eye]'); if (!b) return; const i = $('#' + b.dataset.eye); i.type = i.type === 'password' ? 'text' : 'password'; });
+$('#fAj').addEventListener('submit', async e => {
+  e.preventDefault();
+  const admin = $('#aAdmin').value.trim(), gestor = $('#aGestor').value.trim();
+  if (gestor && gestor === admin){ toast('Las dos contraseñas tienen que ser distintas', 'err'); return; }
+  const b = $('#aSave'); b.disabled = true; b.textContent = 'Guardando…';
+  try{
+    await api('ajustesGuardar', { admin, gestor });
+    S.pass = admin; LS.set('tri_pass', admin);
+    toast('🔒 Contraseñas guardadas');
+    const j = await api('ajustesVer'); REG = j.registro || []; renderReg();
+  }catch(err){ toast(err.message, 'err'); }
+  finally{ b.disabled = false; b.textContent = 'Guardar contraseñas'; }
 });
 
 /* ---------- Modal tarea ---------- */
