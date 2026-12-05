@@ -5,13 +5,23 @@
  * Contraseñas: pestaña "Ajustes" (Mi contraseña / Contraseña del gestor). Si "Mi contraseña"
  * está vacía, valen como mías las claves de la columna A de la pestaña "clave" (modo antiguo).
  * Registro de entradas y cambios: pestaña "Accesos".
+ * Subpaneles (clientes con licencia mensual): pestaña "Subpaneles". Sus tareas, documentos y
+ * registro van en las mismas pestañas con la columna "panel"; sus archivos, en Drive dentro de
+ * la carpeta "Subpaneles". La licencia vive en el programa de Licencias (vínculo firmado HMAC).
  * Implementar como App web → Ejecutar como: Yo · Acceso: Cualquier usuario.
  */
 
 const SHEET_ID = '1lQwinJ1teQQx1Hf3VveZiaagdeJ40w-q9TiP1nXdViE';
-const H_TAREAS = ['id', 'trimestre', 'titulo', 'notas', 'icono', 'hecho', 'fechaHecho', 'orden', 'creado', 'gestor', 'fechaGestor'];
-const H_ARCH = ['id', 'tareaId', 'trimestre', 'nombre', 'fileId', 'url', 'mime', 'size', 'fecha'];
-const H_ACC = ['fecha', 'quien', 'accion', 'detalle', 'dispositivo'];
+const H_TAREAS = ['id', 'trimestre', 'titulo', 'notas', 'icono', 'hecho', 'fechaHecho', 'orden', 'creado', 'gestor', 'fechaGestor', 'panel'];
+const H_ARCH = ['id', 'tareaId', 'trimestre', 'nombre', 'fileId', 'url', 'mime', 'size', 'fecha', 'panel'];
+const H_ACC = ['fecha', 'quien', 'accion', 'detalle', 'dispositivo', 'panel'];
+const H_PAN = ['id', 'nombre', 'email', 'telefono', 'clave', 'emailGestor', 'claveGestor', 'licencia', 'tipo', 'precio', 'descuento', 'estado', 'creado'];
+const H_SES = ['hash', 'rol', 'panel', 'expira', 'creado'];
+const APP_URL = 'https://puntofibra.github.io/trimestre/';
+const AJ_GESTOR_MAIL = 'Correo del gestor', AJ_MAIL = 'Mi correo';
+const PRUEBA_DIAS = 15;
+let _P = '';      // subpanel de la petición ('' = tu panel principal)
+let _COMO = false; // tú, viendo un subpanel desde tus Ajustes
 const AJ_ADMIN = 'Mi contraseña', AJ_GESTOR = 'Contraseña del gestor';
 
 /* ---------- Entrada ---------- */
@@ -23,14 +33,33 @@ function doPost(e) {
   let req = {};
   try { req = JSON.parse(e.postData.contents || '{}'); } catch (err) { return out_({ ok: false, error: 'JSON inválido' }); }
   try {
-    const rol = rol_(req.pass);
-    if (!rol) return out_({ ok: false, error: 'CLAVE', msg: 'Clave incorrecta' });
+    // Entrar, recuperar la contraseña y la llave NFC no necesitan sesión
+    if (PUBLICAS[req.accion]) {
+      const lk = LockService.getScriptLock(); lk.waitLock(20000);
+      try { return out_(Object.assign({ ok: true }, PUBLICAS[req.accion](req))); } finally { lk.releaseLock(); }
+    }
+    const q = sesionDe_(req.token);
+    if (!q) return out_({ ok: false, error: 'SESION', msg: 'Tu sesión ha caducado. Vuelve a entrar' });
+    let rol = q.rol; _P = q.panel || ''; _COMO = false;
+    // Tú puedes entrar en cualquier subpanel desde Ajustes, para verlo como lo ve el cliente
+    if (rol === 'admin' && !_P && req.como) {
+      if (!panel_(req.como)) return out_({ ok: false, error: 'Ese subpanel ya no existe' });
+      _P = String(req.como); _COMO = true;
+    }
     req._rol = rol;
     const fn = ACCIONES[req.accion];
     if (!fn) return out_({ ok: false, error: 'Acción desconocida: ' + req.accion });
     // El gestor solo puede ver, descargar, subir documentos y marcar "Descargado por el gestor"
     if (rol === 'gestor' && GESTOR_PUEDE.indexOf(req.accion) < 0) return out_({ ok: false, error: 'Con el acceso de gestor no se puede hacer esto' });
-    const lectura = ['datos', 'ajustesVer'].indexOf(req.accion) >= 0;
+    // Los subpaneles no abren carpetas de Drive ni gestionan otros paneles
+    if (_P && SOLO_PRINCIPAL.indexOf(req.accion) >= 0) return out_({ ok: false, error: 'No disponible en este panel' });
+    if (_P && !_COMO) {
+      const p = panel_(_P);
+      if (!p) return out_({ ok: false, error: 'SESION', msg: 'Este panel ya no existe' });
+      if (p.estado === 'suspendido') return out_({ ok: false, error: 'SUSP' });
+      if (req.accion !== 'licEstado') { const lic = licExige_(p); if (lic) return out_(lic); }
+    }
+    const lectura = ['datos', 'ajustesVer', 'panLista', 'yo', 'totpEstado', 'llaves'].indexOf(req.accion) >= 0;
     if (lectura) return out_(fn(req));
     const lock = LockService.getScriptLock();
     lock.waitLock(20000);
@@ -40,11 +69,33 @@ function doPost(e) {
   }
 }
 
-const GESTOR_PUEDE = ['login', 'datos', 'subir', 'gestor', 'descargar'];
+const GESTOR_PUEDE = ['yo', 'salir', 'datos', 'subir', 'gestor', 'descargar', 'licEstado'];
+const SOLO_PRINCIPAL = ['carpeta', 'panLista', 'panCrear', 'panEditar', 'panEstado', 'panLicPide', 'panLicPon', 'licVincula', 'totpEstado', 'totpEmpezar', 'totpConfirmar', 'totpQuitar', 'llaves', 'llaveBorrar', 'llaveAnadir'];
+const PUBLICAS = { login: login_, olvido: olvido_, reset: reset_, llaveNfc: llaveNfc_, llavePar: llavePar_, llaveParLeer: llaveParLeer_, llaveEstado: llaveEstado_ };
 
 const ACCIONES = {
   descargar: descargar_,
-  login: (r) => { if (r.registrar) log_(r, 'Entrada', ''); return { ok: true, rol: r._rol }; },
+  yo: (r) => {
+    if (r.registrar && !_COMO) log_(r, 'Entrada', '');
+    const p = _P ? panel_(_P) : null;
+    return { ok: true, rol: r._rol, panel: _P, como: _COMO, nombre: p ? p.nombre : '' };
+  },
+  salir: (r) => { borraSesion_(r.token); return { ok: true }; },
+  totpEstado: () => ({ ok: true, activo: !!PropertiesService.getScriptProperties().getProperty('TOTP') }),
+  totpEmpezar: totpEmpezar_,
+  totpConfirmar: totpConfirmar_,
+  totpQuitar: (r) => { PropertiesService.getScriptProperties().deleteProperty('TOTP'); log_(r, 'Ajustes', 'Desactivó Google Authenticator'); return { ok: true }; },
+  llaves: () => ({ ok: true, llaves: llavesLee_().map(k => '••••' + k.slice(-6)) }),
+  llaveBorrar: llaveBorrar_,
+  llaveAnadir: llaveAnadir_,
+  licEstado: licEstado_,
+  panLista: panLista_,
+  panCrear: panCrear_,
+  panEditar: panEditar_,
+  panEstado: panEstado_,
+  panLicPide: panLicPide_,
+  panLicPon: panLicPon_,
+  licVincula: licVincula_,
   ajustesVer: ajustesVer_,
   ajustesGuardar: ajustesGuardar_,
   datos: datos_,
@@ -61,15 +112,211 @@ const ACCIONES = {
 };
 
 /* ---------- Claves y ajustes ---------- */
-/** 'admin', 'gestor' o null. */
-function rol_(pass) {
-  pass = String(pass || '').trim();
-  if (!pass) return null;
-  const aj = ajustes_();
-  if (aj.admin) { if (pass === aj.admin) return 'admin'; }
-  else if (clavesAntiguas_().indexOf(pass) >= 0) return 'admin';
-  if (aj.gestor && pass === aj.gestor) return 'gestor';
-  return null;
+/* ---------------- cuentas: correo + contraseña ----------------
+   Tú: futurmovil.com@gmail.com con «Mi contraseña» (libre), o solo el código de Google
+   Authenticator, o tu llave NFC. Tu gestor y los clientes de cada subpanel (y sus gestores):
+   correo + contraseña alfanumérica de 8 o más, que pueden recuperar por correo. */
+function mail_(s) { s = String(s || '').trim().toLowerCase(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s)) throw new Error('El correo no es válido'); return s; }
+function cuentas_() {
+  const aj = ajustes_(), r = [];
+  if (aj.mail) r.push({ email: aj.mail.toLowerCase(), clave: aj.admin, rol: 'admin', panel: '', antiguas: aj.admin ? [] : clavesAntiguas_() });
+  if (aj.gestorMail) r.push({ email: aj.gestorMail.toLowerCase(), clave: aj.gestor, rol: 'gestor', panel: '' });
+  paneles_().forEach(p => {
+    if (p.email) r.push({ email: String(p.email).toLowerCase(), clave: String(p.clave || ''), rol: 'admin', panel: String(p.id) });
+    if (p.emailGestor) r.push({ email: String(p.emailGestor).toLowerCase(), clave: String(p.claveGestor || ''), rol: 'gestor', panel: String(p.id) });
+  });
+  return r;
+}
+function cuenta_(mail) { mail = String(mail || '').toLowerCase(); return cuentas_().find(c => c.email === mail) || null; }
+/** ¿Ese correo ya lo usa otra cuenta? (rol + panel identifican la cuenta que se está editando) */
+function mailUsado_(mail, rol, panel) { mail = String(mail || '').toLowerCase(); return cuentas_().some(c => c.email === mail && !(c.rol === rol && c.panel === String(panel))); }
+/** Contraseñas de gestores y subpaneles: alfanuméricas, mínimo 8, con letras y números. */
+function claveSegura_(c, que) {
+  if (!/^[A-Za-z0-9]{8,}$/.test(c) || !/[A-Za-z]/.test(c) || !/[0-9]/.test(c)) throw new Error(que + ' debe tener al menos 8 caracteres, solo letras y números, y llevar alguna letra y algún número');
+}
+function sha_(t) { return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(t), Utilities.Charset.UTF_8).map(b => ('0' + (b & 255).toString(16)).slice(-2)).join(''); }
+function freno_(clave, max) {
+  const c = CacheService.getScriptCache(), k = 'fr_' + sha_(clave).slice(0, 24), n = Number(c.get(k) || 0);
+  if (n >= max) throw new Error('Demasiados intentos. Espera 15 minutos y vuelve a probar');
+  c.put(k, String(n + 1), 900);
+  return () => c.remove(k);
+}
+
+/* ---------------- sesiones ---------------- */
+function nuevaSesion_(rol, panel) {
+  const tok = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');
+  const dias = rol === 'gestor' ? 1 : 30;
+  hoja_('Sesiones', H_SES).appendRow([sha_(tok), rol, String(panel || ''), Date.now() + dias * 864e5, new Date()]);
+  if (Math.random() < .1) limpiaSesiones_();
+  return tok;
+}
+function sesionDe_(tok) {
+  if (!tok) return null;
+  const h = sha_(tok), c = CacheService.getScriptCache(), v = c.get('s_' + h);
+  if (v) return JSON.parse(v);
+  const f = filas_('Sesiones', H_SES).find(x => x.hash === h);
+  if (!f || Number(f.expira) < Date.now()) return null;
+  const o = { rol: f.rol, panel: String(f.panel || '') };
+  c.put('s_' + h, JSON.stringify(o), 1800);
+  return o;
+}
+function borraSesion_(tok) {
+  if (!tok) return; const h = sha_(tok);
+  borraSesiones_(x => x.hash === h);
+}
+/** Cierra las sesiones de una cuenta (al cambiar su contraseña), menos la de quien la cambia. */
+function borraSesionesDe_(rol, panel, salvoTok) {
+  const salvo = salvoTok ? sha_(salvoTok) : '';
+  borraSesiones_(x => x.rol === rol && String(x.panel || '') === String(panel || '') && x.hash !== salvo);
+}
+function borraSesiones_(fn) {
+  const sh = hoja_('Sesiones', H_SES), d = sh.getDataRange().getValues(), c = CacheService.getScriptCache();
+  for (let i = d.length - 1; i >= 1; i--) {
+    const x = { hash: d[i][0], rol: d[i][1], panel: d[i][2] };
+    if (fn(x)) { sh.deleteRow(i + 1); c.remove('s_' + x.hash); }
+  }
+}
+function limpiaSesiones_() {
+  const sh = hoja_('Sesiones', H_SES), d = sh.getDataRange().getValues();
+  for (let i = d.length - 1; i >= 1; i--) if (Number(d[i][3]) < Date.now()) sh.deleteRow(i + 1);
+}
+function respuestaEntrar_(rol, panel) {
+  const p = panel ? panel_(panel) : null;
+  return { token: nuevaSesion_(rol, panel), rol: rol, panel: String(panel || ''), nombre: p ? p.nombre : '' };
+}
+
+/* ---------------- entrar ---------------- */
+function login_(r) {
+  const pw = String(r.password || '').trim(), em = String(r.email || '').trim().toLowerCase();
+  // tú: correo vacío + código de 6 cifras de Google Authenticator
+  if (!em && /^\d{6}$/.test(pw)) {
+    const libre = freno_('totp', 6), sec = PropertiesService.getScriptProperties().getProperty('TOTP');
+    if (!sec || !totpOk_(sec, pw)) throw new Error(sec ? 'Código incorrecto' : 'Escribe tu correo y tu contraseña');
+    libre();
+    return respuestaEntrar_('admin', '');
+  }
+  // mientras no hayas puesto «Mi correo» en Ajustes, entras sin correo con tu contraseña de siempre
+  if (!em) {
+    const aj = ajustes_(), libre = freno_('lg_admin', 8);
+    if (aj.mail) throw new Error('Escribe tu correo');
+    if (!((aj.admin && pw === aj.admin) || (!aj.admin && clavesAntiguas_().indexOf(pw) >= 0))) throw new Error('Correo o contraseña incorrectos');
+    libre();
+    return respuestaEntrar_('admin', '');
+  }
+  const mail = mail_(em), libre = freno_('lg_' + mail, 8), c = cuenta_(mail);
+  const okClave = c && ((c.clave && pw === c.clave) || (c.antiguas && c.antiguas.indexOf(pw) >= 0));
+  if (!okClave) throw new Error(c && !c.clave && !(c.antiguas || []).length ? 'Esta cuenta aún no tiene contraseña: pulsa «¿Olvidaste tu contraseña?» para crearla' : 'Correo o contraseña incorrectos');
+  if (c.panel) { const p = panel_(c.panel); if (!p) throw new Error('Correo o contraseña incorrectos'); if (p.estado === 'suspendido') throw new Error('Este panel está suspendido. Ponte en contacto con soporte'); }
+  libre();
+  return respuestaEntrar_(c.rol, c.panel);
+}
+function olvido_(r) {
+  const mail = mail_(r.email); freno_('fg_' + mail, 5);
+  const c = cuenta_(mail);
+  if (c) {
+    const cod = ('000000' + Math.floor(Math.random() * 1e6)).slice(-6);
+    CacheService.getScriptCache().put('rc_' + sha_(mail).slice(0, 24), cod, 900);
+    correo_(mail, 'Tu código: ' + cod, 'Tu código para crear una contraseña nueva es:<div style="font-size:34px;font-weight:800;letter-spacing:8px;margin:18px 0">' + cod + '</div>Caduca en 15 minutos. Si no lo has pedido tú, ignora este correo.');
+  }
+  return {};   // misma respuesta exista o no la cuenta
+}
+function reset_(r) {
+  const mail = mail_(r.email), libre = freno_('rs_' + mail, 6), cc = CacheService.getScriptCache(), k = 'rc_' + sha_(mail).slice(0, 24);
+  const cod = cc.get(k);
+  if (!cod || cod !== String(r.code || '').trim()) throw new Error('El código no es correcto o ha caducado');
+  const c = cuenta_(mail); if (!c) throw new Error('Cuenta no encontrada');
+  const pw = String(r.password || '').trim();
+  if (c.rol === 'admin' && !c.panel) { if (!pw) throw new Error('Escribe la contraseña nueva'); setAjuste_(AJ_ADMIN, pw); }
+  else {
+    claveSegura_(pw, 'La contraseña');
+    if (!c.panel) setAjuste_(AJ_GESTOR, pw);
+    else { const p = panel_(c.panel); if (c.rol === 'admin') p.clave = pw; else p.claveGestor = pw; guardaPanel_(p); }
+  }
+  cc.remove(k); libre();
+  borraSesionesDe_(c.rol, c.panel, '');
+  _P = c.panel; log_({ _rol: c.rol }, 'Contraseña', 'Creó una contraseña nueva con el código del correo'); _P = '';
+  return respuestaEntrar_(c.rol, c.panel);
+}
+
+/* ---------------- correo ---------------- */
+function correo_(para, asunto, html) {
+  try {
+    const cuerpo = '<div style="font-family:system-ui,Segoe UI,Roboto,sans-serif;background:#070712;padding:28px 14px"><div style="max-width:480px;margin:0 auto;background:#15152b;border:1px solid #2a2a4a;border-radius:20px;padding:28px;color:#eef0ff">'
+      + '<div style="font-weight:800;font-size:18px;margin-bottom:16px;color:#a78bfa">Trimestres IVA</div>'
+      + '<div style="font-size:15px;line-height:1.6">' + html + '</div>'
+      + '<a href="' + APP_URL + '" style="display:inline-block;margin-top:22px;padding:13px 22px;border-radius:12px;background:linear-gradient(90deg,#7c5cff,#22d3ee);color:#fff;font-weight:800;text-decoration:none">Abrir la app</a></div></div>';
+    MailApp.sendEmail({ to: para, subject: asunto, htmlBody: cuerpo, name: 'Trimestres IVA' });
+  } catch (e) {}
+}
+
+/* ---------------- Google Authenticator (solo tú) ---------------- */
+const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+function b32dec_(s) { let bits = '', out = []; s.replace(/=+$/, '').split('').forEach(ch => { bits += ('00000' + B32.indexOf(ch).toString(2)).slice(-5); }); for (let i = 0; i + 8 <= bits.length; i += 8) { let b = parseInt(bits.substr(i, 8), 2); out.push(b > 127 ? b - 256 : b); } return out; }
+function totpEn_(sec, paso) {
+  const msg = []; let n = paso; for (let i = 7; i >= 0; i--) { msg[i] = n & 255; if (msg[i] > 127) msg[i] -= 256; n = Math.floor(n / 256); }
+  const h = Utilities.computeHmacSignature(Utilities.MacAlgorithm.HMAC_SHA_1, msg, b32dec_(sec)).map(b => b & 255);
+  const o = h[19] & 15, bin = ((h[o] & 127) << 24) | (h[o + 1] << 16) | (h[o + 2] << 8) | h[o + 3];
+  return ('000000' + (bin % 1e6)).slice(-6);
+}
+function totpOk_(sec, cod) { const p = Math.floor(Date.now() / 30000); for (let i = -1; i <= 1; i++) if (totpEn_(sec, p + i) === String(cod)) return true; return false; }
+function totpEmpezar_() {
+  let s = ''; for (let i = 0; i < 32; i++) s += B32.charAt(Math.floor(Math.random() * 32));
+  CacheService.getScriptCache().put('totp_new', s, 900);
+  const et = encodeURIComponent('Trimestres IVA');
+  return { ok: true, secret: s, uri: 'otpauth://totp/' + et + ':admin?secret=' + s + '&issuer=' + et };
+}
+function totpConfirmar_(r) {
+  const s = CacheService.getScriptCache().get('totp_new');
+  if (!s) throw new Error('Ha caducado. Vuelve a empezar');
+  if (!totpOk_(s, String(r.code || '').trim())) throw new Error('El código no coincide. Revisa la hora del móvil y prueba otra vez');
+  PropertiesService.getScriptProperties().setProperty('TOTP', s);
+  log_(r, 'Ajustes', 'Activó Google Authenticator');
+  return { ok: true };
+}
+
+/* ---------------- llave NFC (solo tú; la primera que se pasa queda guardada) ---------------- */
+function llaveN_(s) { s = String(s || '').replace(/[^0-9a-f]/gi, '').toUpperCase(); if (s.length < 8 || s.length > 20) throw new Error('Llave no válida'); return s; }
+function llavesLee_() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('LLAVES') || '[]'); } catch (e) { return []; } }
+function llaveComprueba_(sn) {
+  const libre = freno_('nfc', 10), k = llaveN_(sn), ls = llavesLee_();
+  let nueva = false;
+  if (!ls.length) { PropertiesService.getScriptProperties().setProperty('LLAVES', JSON.stringify([k])); nueva = true; }
+  else if (ls.indexOf(k) < 0) throw new Error('Esta llave no está autorizada');
+  libre();
+  return nueva;
+}
+function llaveNfc_(r) { const nueva = llaveComprueba_(r.llave); return Object.assign(respuestaEntrar_('admin', ''), { nueva: nueva }); }
+function llavePar_() {
+  freno_('par', 40);
+  const cod = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '').slice(0, 24);
+  CacheService.getScriptCache().put('par_' + cod, JSON.stringify({ estado: 'espera' }), 300);
+  return { codigo: cod };
+}
+function llaveParLeer_(r) {
+  const c = CacheService.getScriptCache(), k = 'par_' + String(r.codigo || '');
+  if (!/^par_[0-9a-f]{24}$/.test(k) || !c.get(k)) throw new Error('El código ha caducado. Genera otro en el otro dispositivo');
+  try { const nueva = llaveComprueba_(r.llave); c.put(k, JSON.stringify({ estado: 'ok', nueva: nueva }), 120); return { nueva: nueva }; }
+  catch (e) { c.put(k, JSON.stringify({ estado: 'denegado', motivo: e.message }), 120); throw e; }
+}
+function llaveEstado_(r) {
+  const c = CacheService.getScriptCache(), k = 'par_' + String(r.codigo || '');
+  if (!/^par_[0-9a-f]{24}$/.test(k)) throw new Error('Código no válido');
+  const v = c.get(k); if (!v) return { estado: 'caducado' };
+  const o = JSON.parse(v);
+  if (o.estado === 'ok') { c.remove(k); return Object.assign({ estado: 'ok', nueva: o.nueva }, respuestaEntrar_('admin', '')); }
+  return o;
+}
+function llaveBorrar_(r) {
+  const ls = llavesLee_(), i = Number(r.i);
+  if (!(i >= 0 && i < ls.length)) throw new Error('Llave no encontrada');
+  ls.splice(i, 1); PropertiesService.getScriptProperties().setProperty('LLAVES', JSON.stringify(ls));
+  log_(r, 'Ajustes', 'Borró una llave NFC'); return { ok: true };
+}
+function llaveAnadir_(r) {
+  const k = llaveN_(r.llave), ls = llavesLee_();
+  if (ls.indexOf(k) >= 0) throw new Error('Esa llave ya estaba guardada');
+  ls.push(k); PropertiesService.getScriptProperties().setProperty('LLAVES', JSON.stringify(ls));
+  log_(r, 'Ajustes', 'Añadió una llave NFC'); return { ok: true };
 }
 
 function clavesAntiguas_() {
@@ -83,7 +330,7 @@ function hojaAjustes_() {
   let sh = ss.getSheetByName('Ajustes');
   if (!sh) {
     sh = ss.insertSheet('Ajustes');
-    sh.getRange(1, 1, 3, 2).setValues([['Ajuste', 'Valor'], [AJ_ADMIN, ''], [AJ_GESTOR, '']]);
+    sh.getRange(1, 1, 5, 2).setValues([['Ajuste', 'Valor'], [AJ_MAIL, ''], [AJ_ADMIN, ''], [AJ_GESTOR_MAIL, ''], [AJ_GESTOR, '']]);
     sh.getRange(1, 1, 1, 2).setFontWeight('bold').setBackground('#1e1b4b').setFontColor('#ffffff');
     sh.getRange('B:B').setNumberFormat('@');
     sh.setColumnWidth(1, 200); sh.setColumnWidth(2, 260);
@@ -96,7 +343,7 @@ function ajustes_() {
   const sh = hojaAjustes_();
   const vals = sh.getRange(1, 1, Math.max(sh.getLastRow(), 1), 2).getDisplayValues();
   const get = k => { const f = vals.find(r => String(r[0]).trim() === k); return f ? String(f[1]).trim() : ''; };
-  return { admin: get(AJ_ADMIN), gestor: get(AJ_GESTOR) };
+  return { admin: get(AJ_ADMIN), gestor: get(AJ_GESTOR), gestorMail: get(AJ_GESTOR_MAIL), mail: get(AJ_MAIL) };
 }
 
 function setAjuste_(k, v) {
@@ -108,31 +355,61 @@ function setAjuste_(k, v) {
 }
 
 function ajustesVer_(r) {
-  const aj = ajustes_();
   const sh = hoja_('Accesos', H_ACC);
   const n = sh.getLastRow() - 1;
-  const desde = Math.max(2, sh.getLastRow() - 299);
-  const filas = n > 0 ? sh.getRange(desde, 1, sh.getLastRow() - desde + 1, H_ACC.length).getValues() : [];
-  const registro = filas.reverse().map(f => ({ fecha: f[0] instanceof Date ? f[0].toISOString() : String(f[0]), quien: f[1], accion: f[2], detalle: f[3], dispositivo: f[4] }));
-  return { ok: true, admin: aj.admin || r.pass, gestor: aj.gestor, registro: registro };
+  const filas = n > 0 ? sh.getRange(2, 1, n, H_ACC.length).getValues() : [];
+  const registro = filas.filter(f => String(f[5] || '') === _P).slice(-300).reverse()
+    .map(f => ({ fecha: f[0] instanceof Date ? f[0].toISOString() : String(f[0]), quien: f[1], accion: f[2], detalle: f[3], dispositivo: f[4] }));
+  if (_P) {
+    const p = panel_(_P);
+    return { ok: true, panel: _P, nombre: p.nombre, email: p.email || '', admin: String(p.clave || ''), gestorMail: p.emailGestor || '', gestor: String(p.claveGestor || ''), registro: registro, licencia: licInfo_(p) };
+  }
+  const aj = ajustes_();
+  return { ok: true, email: aj.mail, admin: aj.admin || (clavesAntiguas_()[0] || ''), gestorMail: aj.gestorMail, gestor: aj.gestor, registro: registro };
 }
 
 function ajustesGuardar_(r) {
   const admin = String(r.admin || '').trim(), gestor = String(r.gestor || '').trim();
-  if (admin.length < 4) throw new Error('Tu contraseña debe tener al menos 4 caracteres');
-  if (gestor && gestor.length < 4) throw new Error('La contraseña del gestor debe tener al menos 4 caracteres');
+  const gMail = String(r.gestorMail || '').trim() ? mail_(r.gestorMail) : '';
   if (gestor && gestor === admin) throw new Error('Las dos contraseñas tienen que ser distintas');
+  if (gMail && !gestor) throw new Error('Pon también la contraseña del gestor');
+  if (gestor && !gMail) throw new Error('Pon también el correo del gestor');
+  if (gestor) claveSegura_(gestor, 'La contraseña del gestor');
+  if (gMail && mailUsado_(gMail, 'gestor', _P)) throw new Error('Ese correo ya lo usa otra cuenta');
+  if (_P) {
+    const p = panel_(_P);
+    const mail = mail_(r.email);
+    if (mailUsado_(mail, 'admin', _P)) throw new Error('Ese correo ya lo usa otra cuenta');
+    if (gMail && gMail === mail) throw new Error('El gestor tiene que tener un correo distinto al tuyo');
+    claveSegura_(admin, 'Tu contraseña');
+    if (mail !== String(p.email || '').toLowerCase()) { p.email = mail; log_(r, 'Ajustes', 'Cambió su correo'); }
+    if (admin !== String(p.clave)) { p.clave = admin; log_(r, 'Ajustes', 'Cambió su contraseña'); if (!_COMO) borraSesionesDe_('admin', _P, r.token); }
+    if (gMail !== String(p.emailGestor || '').toLowerCase() || gestor !== String(p.claveGestor || '')) {
+      p.emailGestor = gMail; p.claveGestor = gestor;
+      log_(r, 'Ajustes', gestor ? 'Cambió el acceso del gestor' : 'Quitó el acceso del gestor'); borraSesionesDe_('gestor', _P, '');
+    }
+    guardaPanel_(p);
+    return { ok: true };
+  }
+  if (!admin) throw new Error('Escribe tu contraseña');
+  const miMail = mail_(r.email);
+  if (gMail && gMail === miMail) throw new Error('El gestor tiene que tener un correo distinto al tuyo');
+  if (mailUsado_(miMail, 'admin', '')) throw new Error('Ese correo ya lo usa otra cuenta');
   const aj = ajustes_();
-  if (admin !== (aj.admin || r.pass)) { setAjuste_(AJ_ADMIN, admin); log_(r, 'Ajustes', 'Cambió su contraseña'); }
+  if (miMail !== aj.mail.toLowerCase()) { setAjuste_(AJ_MAIL, miMail); log_(r, 'Ajustes', 'Cambió su correo'); }
+  if (admin !== (aj.admin || clavesAntiguas_()[0] || '')) { setAjuste_(AJ_ADMIN, admin); log_(r, 'Ajustes', 'Cambió su contraseña'); borraSesionesDe_('admin', '', r.token); }
   else if (!aj.admin) setAjuste_(AJ_ADMIN, admin);
-  if (gestor !== aj.gestor) { setAjuste_(AJ_GESTOR, gestor); log_(r, 'Ajustes', gestor ? 'Cambió la contraseña del gestor' : 'Quitó la contraseña del gestor'); }
+  if (gestor !== aj.gestor || gMail !== aj.gestorMail.toLowerCase()) {
+    setAjuste_(AJ_GESTOR_MAIL, gMail); setAjuste_(AJ_GESTOR, gestor);
+    log_(r, 'Ajustes', gestor ? 'Cambió el acceso del gestor' : 'Quitó el acceso del gestor'); borraSesionesDe_('gestor', '', '');
+  }
   return { ok: true };
 }
 
 /** Apunta en la pestaña "Accesos" quién hizo qué. */
 function log_(r, accion, detalle) {
   try {
-    hoja_('Accesos', H_ACC).appendRow([new Date(), r._rol === 'gestor' ? 'Gestor' : 'Yo', accion, String(detalle || '').slice(0, 300), String(r.disp || '').slice(0, 80)]);
+    hoja_('Accesos', H_ACC).appendRow([new Date(), _COMO ? 'Soporte FuturMovil' : r._rol === 'gestor' ? 'Gestor' : 'Yo', accion, String(detalle || '').slice(0, 300), String(r.disp || '').slice(0, 80), _P]);
   } catch (e) {}
 }
 
@@ -141,8 +418,8 @@ const NOMBRE_ESP_ = { __just: 'Justificantes', __nom1: 'Nóminas', __nom2: 'Nóm
 /* ---------- Lectura ---------- */
 function datos_(r) {
   const tri = r.tri;
-  const tareas = filas_('Tareas', H_TAREAS);
-  const archivos = filas_('Archivos', H_ARCH);
+  const tareas = mias_('Tareas', H_TAREAS);
+  const archivos = mias_('Archivos', H_ARCH);
   const resumen = {};
   tareas.forEach(t => {
     const k = t.trimestre;
@@ -150,7 +427,7 @@ function datos_(r) {
     resumen[k].total++;
     if (t.hecho) resumen[k].hechas++;
   });
-  const carpeta = tri ? carpetaTri_(tri, false) : null;
+  const carpeta = tri && !_P ? carpetaTri_(tri, false) : null;
   return {
     ok: true,
     tri: tri,
@@ -166,8 +443,8 @@ function add_(r) {
   const sh = hoja_('Tareas', H_TAREAS);
   const titulo = String(r.titulo || '').trim();
   if (!titulo) throw new Error('Falta el título');
-  const max = filas_('Tareas', H_TAREAS).filter(t => t.trimestre === r.tri).reduce((m, t) => Math.max(m, t.orden), 0);
-  const t = { id: uid_(), trimestre: r.tri, titulo: titulo, notas: String(r.notas || ''), icono: r.icono || '📄', hecho: false, fechaHecho: '', orden: max + 1, creado: new Date(), gestor: false, fechaGestor: '' };
+  const max = mias_('Tareas', H_TAREAS).filter(t => t.trimestre === r.tri).reduce((m, t) => Math.max(m, t.orden), 0);
+  const t = { id: uid_(), trimestre: r.tri, titulo: titulo, notas: String(r.notas || ''), icono: r.icono || '📄', hecho: false, fechaHecho: '', orden: max + 1, creado: new Date(), gestor: false, fechaGestor: '', panel: _P };
   sh.appendRow(H_TAREAS.map(h => t[h]));
   return { ok: true, tarea: limpia_(t) };
 }
@@ -204,7 +481,7 @@ function reorder_(r) {
   (r.ids || []).forEach((id, i) => pos[String(id)] = i + 1);
   const col = H_TAREAS.indexOf('orden');
   for (let i = 1; i < data.length; i++) {
-    if (pos[String(data[i][0])]) sh.getRange(i + 1, col + 1).setValue(pos[String(data[i][0])]);
+    if (pos[String(data[i][0])] && String(data[i][H_TAREAS.indexOf('panel')] || '') === _P) sh.getRange(i + 1, col + 1).setValue(pos[String(data[i][0])]);
   }
   return { ok: true };
 }
@@ -212,9 +489,12 @@ function reorder_(r) {
 function del_(r) {
   const sh = hoja_('Tareas', H_TAREAS);
   const data = sh.getDataRange().getValues();
+  const pc = H_TAREAS.indexOf('panel');
+  let hay = false;
   for (let i = data.length - 1; i >= 1; i--) {
-    if (String(data[i][0]) === String(r.id)) { sh.deleteRow(i + 1); break; }
+    if (String(data[i][0]) === String(r.id) && String(data[i][pc] || '') === _P) { sh.deleteRow(i + 1); hay = true; break; }
   }
+  if (!hay) throw new Error('Tarea no encontrada');
   // Archivos de la tarea: a la papelera de Drive (recuperables) y fuera de la lista
   const sa = hoja_('Archivos', H_ARCH);
   const da = sa.getDataRange().getValues();
@@ -228,7 +508,7 @@ function del_(r) {
 }
 
 function copiar_(r) {
-  const todas = filas_('Tareas', H_TAREAS);
+  const todas = mias_('Tareas', H_TAREAS);
   const yaHay = todas.filter(t => t.trimestre === r.to).map(t => t.titulo.toLowerCase());
   const origen = todas.filter(t => t.trimestre === r.from).sort((a, b) => a.orden - b.orden);
   const sh = hoja_('Tareas', H_TAREAS);
@@ -237,7 +517,8 @@ function copiar_(r) {
   origen.forEach(o => {
     if (yaHay.indexOf(o.titulo.toLowerCase()) >= 0) return;
     orden++; n++;
-    sh.appendRow([uid_(), r.to, o.titulo, o.notas, o.icono, false, '', orden, new Date(), false, '']);
+    const t = { id: uid_(), trimestre: r.to, titulo: o.titulo, notas: o.notas, icono: o.icono, hecho: false, fechaHecho: '', orden: orden, creado: new Date(), gestor: false, fechaGestor: '', panel: _P };
+    sh.appendRow(H_TAREAS.map(h => t[h]));
   });
   return { ok: true, copiadas: n };
 }
@@ -246,7 +527,7 @@ function actualiza_(id, fn) {
   const sh = hoja_('Tareas', H_TAREAS);
   const data = sh.getDataRange().getValues();
   for (let i = 1; i < data.length; i++) {
-    if (String(data[i][0]) === String(id)) {
+    if (String(data[i][0]) === String(id) && String(data[i][H_TAREAS.indexOf('panel')] || '') === _P) {
       const t = {};
       H_TAREAS.forEach((h, j) => t[h] = data[i][j] === undefined ? '' : data[i][j]);
       fn(t);
@@ -266,7 +547,7 @@ const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', '
 function subir_(r) {
   const res = subirReal_(r);
   const a = res.archivo;
-  const donde = NOMBRE_ESP_[a.tareaId] || ((filas_('Tareas', H_TAREAS).find(t => t.id === a.tareaId) || {}).titulo || 'Tarea');
+  const donde = NOMBRE_ESP_[a.tareaId] || ((mias_('Tareas', H_TAREAS).find(t => t.id === a.tareaId) || {}).titulo || 'Tarea');
   log_(r, 'Subió documento', a.nombre + ' · ' + donde + (a.trimestre === 'GENERAL' ? '' : ' · ' + a.trimestre.replace('-', ' ')));
   return res;
 }
@@ -274,7 +555,7 @@ function subir_(r) {
 function subirReal_(r) {
   if (String(r.tareaId) === EMP) return subirEmp_(r);
   if (String(r.tareaId) === JUST || NOMS.indexOf(String(r.tareaId)) >= 0) return subirJust_(r);
-  const tarea = filas_('Tareas', H_TAREAS).find(t => t.id === String(r.tareaId));
+  const tarea = mias_('Tareas', H_TAREAS).find(t => t.id === String(r.tareaId));
   if (!tarea) throw new Error('Tarea no encontrada');
   const carpeta = carpetaTri_(tarea.trimestre, true);
   const bytes = Utilities.base64Decode(r.data);
@@ -282,9 +563,9 @@ function subirReal_(r) {
   const blob = Utilities.newBlob(bytes, r.mime || 'application/octet-stream', nombre);
   const f = carpeta.createFile(blob);
   f.setDescription('Trimestre ' + tarea.trimestre + ' · ' + tarea.titulo);
-  const a = { id: uid_(), tareaId: tarea.id, trimestre: tarea.trimestre, nombre: r.nombre, fileId: f.getId(), url: f.getUrl(), mime: r.mime || '', size: bytes.length, fecha: new Date() };
+  const a = { id: uid_(), tareaId: tarea.id, trimestre: tarea.trimestre, nombre: r.nombre, fileId: f.getId(), url: f.getUrl(), mime: r.mime || '', size: bytes.length, fecha: new Date(), panel: _P };
   hoja_('Archivos', H_ARCH).appendRow(H_ARCH.map(h => a[h]));
-  return { ok: true, archivo: limpia_(a), carpeta: carpeta.getUrl() };
+  return { ok: true, archivo: limpia_(a), carpeta: _P ? '' : carpeta.getUrl() };
 }
 
 function subirJust_(r) {
@@ -307,9 +588,9 @@ function subirJust_(r) {
   const nombre = String(r.nombre).replace(/[\\/:*?"<>|]/g, '_');
   const f = carpeta.createFile(Utilities.newBlob(bytes, r.mime || 'application/octet-stream', nombre));
   f.setDescription(desc);
-  const a = { id: uid_(), tareaId: id, trimestre: tri, nombre: r.nombre, fileId: f.getId(), url: f.getUrl(), mime: r.mime || '', size: bytes.length, fecha: new Date() };
+  const a = { id: uid_(), tareaId: id, trimestre: tri, nombre: r.nombre, fileId: f.getId(), url: f.getUrl(), mime: r.mime || '', size: bytes.length, fecha: new Date(), panel: _P };
   hoja_('Archivos', H_ARCH).appendRow(H_ARCH.map(h => a[h]));
-  return { ok: true, archivo: limpia_(a), carpeta: carpetaTri_(tri, true).getUrl() };
+  return { ok: true, archivo: limpia_(a), carpeta: _P ? '' : carpetaTri_(tri, true).getUrl() };
 }
 
 function subirEmp_(r) {
@@ -318,14 +599,14 @@ function subirEmp_(r) {
   const nombre = String(r.nombre).replace(/[\\/:*?"<>|]/g, '_');
   const f = carpeta.createFile(Utilities.newBlob(bytes, r.mime || 'application/octet-stream', nombre));
   f.setDescription('Documentación de la empresa');
-  const a = { id: uid_(), tareaId: EMP, trimestre: 'GENERAL', nombre: r.nombre, fileId: f.getId(), url: f.getUrl(), mime: r.mime || '', size: bytes.length, fecha: new Date() };
+  const a = { id: uid_(), tareaId: EMP, trimestre: 'GENERAL', nombre: r.nombre, fileId: f.getId(), url: f.getUrl(), mime: r.mime || '', size: bytes.length, fecha: new Date(), panel: _P };
   hoja_('Archivos', H_ARCH).appendRow(H_ARCH.map(h => a[h]));
-  return { ok: true, archivo: limpia_(a), carpeta: r.tri ? carpetaTri_(r.tri, true).getUrl() : '' };
+  return { ok: true, archivo: limpia_(a), carpeta: r.tri && !_P ? carpetaTri_(r.tri, true).getUrl() : '' };
 }
 
 /** Carpeta "Documentación de la empresa" junto a las de los trimestres. */
 function carpetaEmp_() {
-  return subcarpeta_(DriveApp.getFileById(SHEET_ID).getParents().next(), 'Documentación de la empresa');
+  return subcarpeta_(base_(), 'Documentación de la empresa');
 }
 
 /** Subcarpeta "Justificantes" dentro de la carpeta del trimestre. */
@@ -340,7 +621,7 @@ function subcarpeta_(padre, nombre) {
 
 /** Devuelve el archivo en base64 (el gestor no tiene acceso a tu Drive). */
 function descargar_(r) {
-  const fila = filas_('Archivos', H_ARCH).find(a => a.id === String(r.id));
+  const fila = mias_('Archivos', H_ARCH).find(a => a.id === String(r.id));
   if (!fila) throw new Error('Documento no encontrado');
   const blob = DriveApp.getFileById(fila.fileId).getBlob();
   if (r._rol === 'gestor') log_(r, 'Descargó documento', fila.nombre + (NOMBRE_ESP_[fila.tareaId] ? ' · ' + NOMBRE_ESP_[fila.tareaId] : '') + (fila.trimestre === 'GENERAL' ? '' : ' · ' + String(fila.trimestre).replace('-', ' ')));
@@ -351,7 +632,7 @@ function borrarArchivo_(r) {
   const sh = hoja_('Archivos', H_ARCH);
   const data = sh.getDataRange().getValues();
   for (let i = data.length - 1; i >= 1; i--) {
-    if (String(data[i][0]) === String(r.id)) {
+    if (String(data[i][0]) === String(r.id) && String(data[i][H_ARCH.indexOf('panel')] || '') === _P) {
       try { DriveApp.getFileById(data[i][4]).setTrashed(true); } catch (e) {}
       sh.deleteRow(i + 1);
       log_(r, 'Quitó documento', String(data[i][3]) + (NOMBRE_ESP_[String(data[i][1])] ? ' · ' + NOMBRE_ESP_[String(data[i][1])] : '') + (String(data[i][2]) === 'GENERAL' ? '' : ' · ' + String(data[i][2]).replace('-', ' ')));
@@ -366,13 +647,140 @@ function carpetaTri_(tri, crear) {
   const m = /^(\d{4})-T([1-4])$/.exec(String(tri || ''));
   if (!m) throw new Error('Trimestre inválido');
   const nombre = m[1] + ' T' + m[2];
-  const padre = DriveApp.getFileById(SHEET_ID).getParents().next();
+  const padre = base_();
   const it = padre.getFoldersByName(nombre);
   if (it.hasNext()) return it.next();
   return crear ? padre.createFolder(nombre) : null;
 }
 
+/** Carpeta raíz de los archivos del panel: la del Sheet para ti; Subpaneles/<nombre> para cada cliente. */
+function base_() {
+  const raiz = DriveApp.getFileById(SHEET_ID).getParents().next();
+  if (!_P) return raiz;
+  const p = panel_(_P);
+  return subcarpeta_(subcarpeta_(raiz, 'Subpaneles'), (p ? p.nombre : _P).replace(/[\\/:*?"<>|]/g, '_') + ' (' + _P + ')');
+}
+
+/* =====================================================================
+   SUBPANELES · clientes con licencia mensual
+   Los creas tú desde Ajustes. La licencia vive en el programa de Licencias:
+   este script no sale a internet; el navegador hace de mensajero y todo va
+   firmado (HMAC) con la clave LIC_KEY, que se vincula una sola vez.
+   ===================================================================== */
+function paneles_() { return filas_('Subpaneles', H_PAN); }
+function panel_(id) { return paneles_().find(p => String(p.id) === String(id)) || null; }
+function guardaPanel_(p) {
+  const sh = hoja_('Subpaneles', H_PAN), data = sh.getDataRange().getValues();
+  for (let i = 1; i < data.length; i++) if (String(data[i][0]) === String(p.id)) { sh.getRange(i + 1, 1, 1, H_PAN.length).setValues([H_PAN.map(h => p[h] === undefined ? '' : p[h])]); return; }
+  sh.appendRow(H_PAN.map(h => p[h] === undefined ? '' : p[h]));
+}
+function panPub_(p) {
+  const v = p.licencia ? CacheService.getScriptCache().get('lic_' + p.licencia) : null, o = v ? JSON.parse(v) : {};
+  const tareas = filas_('Tareas', H_TAREAS).filter(t => String(t.panel || '') === String(p.id)).length;
+  const docs = filas_('Archivos', H_ARCH).filter(a => String(a.panel || '') === String(p.id)).length;
+  return { id: String(p.id), nombre: p.nombre, email: p.email || '', telefono: String(p.telefono || ''), clave: String(p.clave || ''), gestor: p.emailGestor || '',
+           licencia: String(p.licencia || ''), tipo: p.tipo || '', precio: String(p.precio || ''), descuento: String(p.descuento || ''), estado: p.estado || 'activo',
+           creado: p.creado instanceof Date ? p.creado.toISOString() : String(p.creado || ''), licEstado: o.estado || '', vence: o.vence || '', tareas: tareas, docs: docs };
+}
+function panLista_() { return { ok: true, paneles: paneles_().map(panPub_), vinculada: !!licKey_() }; }
+function panCrear_(r) {
+  const nombre = String(r.nombre || '').trim().replace(/\s+/g, ' ').slice(0, 50);
+  if (nombre.length < 2) throw new Error('Escribe el nombre del cliente o de la empresa');
+  const clave = String(r.clave || '').trim(), mail = mail_(r.email);
+  claveSegura_(clave, 'La contraseña del cliente');
+  if (mailUsado_(mail, 'admin', '__nuevo')) throw new Error('Ese correo ya lo usa otra cuenta');
+  let base = nombre.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '').slice(0, 16) || 'panel', id = base, n = 2;
+  while (panel_(id)) id = base + (n++);
+  const p = { id: id, nombre: nombre, email: mail, telefono: String(r.telefono || '').trim(), clave: clave, emailGestor: '', claveGestor: '', licencia: '',
+              tipo: r.tipo === 'vitalicia' ? 'vitalicia' : 'mensual', precio: String(r.precio || ''), descuento: String(r.descuento || ''), estado: 'activo', creado: new Date() };
+  guardaPanel_(p);
+  log_(r, 'Subpaneles', 'Creó el subpanel ' + nombre);
+  if (r.avisar) correo_(mail, 'Tu panel de Trimestres IVA ya está listo', 'Hola, ya tienes tu panel de <b>' + String(nombre).replace(/[<>&]/g, '') + '</b> para reunir la documentación de tus trimestres de IVA y compartirla con tu gestor.<br><br>Correo: <b>' + mail + '</b><br>Contraseña: <b style="font-family:monospace;font-size:17px">' + clave + '</b><br><br>Puedes cambiarla en <b>Ajustes</b>, y desde ahí también darle acceso a tu gestor.' + (p.tipo === 'vitalicia' ? '' : '<br><br>Tienes <b>' + PRUEBA_DIAS + ' días de prueba gratis</b>.'));
+  return { ok: true, item: panPub_(p) };
+}
+function panEditar_(r) {
+  const p = panel_(r.id); if (!p) throw new Error('Subpanel no encontrado');
+  if (r.nombre !== undefined) { const n = String(r.nombre).trim().replace(/\s+/g, ' ').slice(0, 50); if (n.length < 2) throw new Error('Escribe el nombre'); p.nombre = n; }
+  if (r.email !== undefined) { const m = mail_(r.email); if (mailUsado_(m, 'admin', p.id)) throw new Error('Ese correo ya lo usa otra cuenta'); p.email = m; }
+  if (r.telefono !== undefined) p.telefono = String(r.telefono).trim();
+  if (r.clave !== undefined && String(r.clave).trim() !== String(p.clave)) {
+    const c = String(r.clave).trim(); claveSegura_(c, 'La contraseña del cliente');
+    p.clave = c; borraSesionesDe_('admin', p.id, '');
+  }
+  guardaPanel_(p);
+  return { ok: true, item: panPub_(p) };
+}
+function panEstado_(r) {
+  const p = panel_(r.id); if (!p) throw new Error('Subpanel no encontrado');
+  if (['activo', 'suspendido'].indexOf(r.estado) < 0) throw new Error('Estado no válido');
+  p.estado = r.estado; guardaPanel_(p);
+  if (r.estado === 'suspendido') { borraSesionesDe_('admin', p.id, ''); borraSesionesDe_('gestor', p.id, ''); }
+  log_(r, 'Subpaneles', (r.estado === 'suspendido' ? 'Suspendió' : 'Reactivó') + ' el subpanel ' + p.nombre);
+  return { ok: true, item: panPub_(p) };
+}
+
+/* ---------------- licencia de los subpaneles ---------------- */
+function licKey_() { return PropertiesService.getScriptProperties().getProperty('LIC_KEY') || ''; }
+function hmac_(k, t) { return Utilities.computeHmacSha256Signature(String(t), String(k), Utilities.Charset.UTF_8).map(b => ('0' + (b & 255).toString(16)).slice(-2)).join(''); }
+const LIC_MAL = { vencida: 1, bloqueada: 1, inexistente: 1 };
+/** Sin un estado de licencia reciente y firmado, un subpanel no recibe nada. Devuelve el error a mandar o null. */
+function licExige_(p) {
+  if (!p.licencia || !licKey_()) return null;
+  const v = CacheService.getScriptCache().get('lic_' + p.licencia);
+  if (v) { const o = JSON.parse(v); if (o.exp > Date.now()) return o.mal ? { ok: false, error: 'LIC', codigo: String(p.licencia), mal: true } : null; }
+  return { ok: false, error: 'LIC', codigo: String(p.licencia) };
+}
+/** El navegador trae el estado firmado por el programa de Licencias. */
+function licEstado_(r) {
+  const k = licKey_(), e = r.est || {};
+  const b = ['estado', e.codigo, e.estado, e.vence || '', e.tipo || '', e.exp].join('|');
+  if (!k || !e.firma || hmac_(k, b) !== String(e.firma)) throw new Error('Estado de licencia no válido');
+  if (Number(e.exp) < Date.now()) throw new Error('Estado de licencia caducado');
+  const mal = !!LIC_MAL[e.estado];
+  CacheService.getScriptCache().put('lic_' + e.codigo, JSON.stringify({ exp: mal ? Date.now() + 60000 : Number(e.exp), mal: mal, estado: e.estado, vence: e.vence || '', tipo: e.tipo || '' }), mal ? 60 : 21600);
+  return { ok: true, mal: mal };
+}
+function licInfo_(p) {
+  if (!p || !p.licencia) return null;
+  const v = CacheService.getScriptCache().get('lic_' + p.licencia), o = v ? JSON.parse(v) : {};
+  return { codigo: String(p.licencia), vence: o.vence || '', estado: o.estado || '', tipo: o.tipo || (p.tipo === 'vitalicia' ? 'vitalicia' : 'mensual') };
+}
+/** Vínculo con el programa de Licencias: la clave se genera aquí y solo viaja una vez. */
+function licVincula_(r) {
+  const P = PropertiesService.getScriptProperties();
+  if (r.hecho) { P.setProperty('LIC_KEY', String(P.getProperty('LIC_KEY_N') || '')); P.deleteProperty('LIC_KEY_N'); return { ok: true }; }
+  const k = (Utilities.getUuid() + Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '');
+  P.setProperty('LIC_KEY_N', k);
+  return { ok: true, clave: k };
+}
+/** Orden firmada para crear o cambiar la licencia de un subpanel (la lleva el navegador a Licencias). */
+function panLicPide_(r) {
+  const p = panel_(r.id), k = licKey_(); if (!p) throw new Error('Subpanel no encontrado');
+  if (!k) throw new Error('SIN_VINCULO');
+  const tipo = r.tipo === 'vitalicia' ? 'vitalicia' : 'mensual';
+  const o = { ts: Date.now(), subpanel: String(p.id), codigo: String(p.licencia || ''), cliente: p.nombre, email: p.email || '', telefono: String(p.telefono || ''), tipo: tipo };
+  if (tipo === 'mensual') { o.precio = Number(String(r.precio === undefined ? p.precio : r.precio).replace(',', '.')) || 0; o.descuento = Number(String(r.descuento === undefined ? (p.descuento || 0) : r.descuento).replace(',', '.')) || 0; }
+  if (!p.licencia) o.prueba = PRUEBA_DIAS;
+  const body = JSON.stringify(o);
+  return { ok: true, body: body, firma: hmac_(k, body) };
+}
+function panLicPon_(r) {
+  const p = panel_(r.id), k = licKey_(), x = r.res || {}; if (!p) throw new Error('Subpanel no encontrado');
+  if (!k || hmac_(k, ['crear', x.codigo, String(p.id), x.ts].join('|')) !== String(x.firma)) throw new Error('La respuesta de Licencias no es válida');
+  const nueva = !p.licencia;
+  p.licencia = String(x.codigo);
+  if (r.tipo) p.tipo = r.tipo === 'vitalicia' ? 'vitalicia' : 'mensual';
+  if (r.precio !== undefined && r.precio !== '') p.precio = String(r.precio);
+  if (r.descuento !== undefined) p.descuento = String(r.descuento || '');
+  guardaPanel_(p);
+  CacheService.getScriptCache().remove('lic_' + p.licencia);
+  log_(r, 'Subpaneles', (nueva ? 'Creó la licencia ' : 'Cambió la licencia ') + p.licencia + ' de ' + p.nombre);
+  return { ok: true, item: panPub_(p) };
+}
+
 /* ---------- Utilidades ---------- */
+/** Filas de una pestaña que son del panel de la petición. */
+function mias_(nombre, cab) { return filas_(nombre, cab).filter(o => String(o.panel || '') === _P); }
 function ss_() { return SpreadsheetApp.openById(SHEET_ID); }
 
 function hoja_(nombre, cab) {

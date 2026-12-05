@@ -7,7 +7,7 @@
 <meta name="description" content="Control de documentación de los trimestres de IVA">
 <meta name="theme-color" content="#07070f">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -72,7 +72,7 @@ a{color:inherit}
 /* ---------- Login ---------- */
 #login{position:relative;z-index:2;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px}
 .lcard{width:min(400px,100%);padding:38px 30px 30px;text-align:center;animation:rise .8s var(--ease) both}
-.lcard .logo{width:84px;height:84px;margin:0 auto 18px;border-radius:24px;box-shadow:0 20px 50px -12px rgba(124,92,255,.8);animation:bob 4s ease-in-out infinite}
+.lcard .logo{width:92px;height:92px;margin:0 auto 18px;filter:drop-shadow(0 18px 30px rgba(124,92,255,.55));animation:bob 4s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-6px) rotate(-2deg)}}
 .lcard h1{margin:0 0 4px;font-size:26px;letter-spacing:-.02em}
 .lcard p{margin:0 0 26px;color:var(--muted)}
@@ -90,7 +90,7 @@ a{color:inherit}
 #app{position:relative;z-index:2;min-height:100vh;min-height:100dvh;padding:calc(14px + var(--sat)) 14px calc(110px + var(--sab));display:flex;flex-direction:column;gap:14px;max-width:760px;margin:0 auto}
 .side{display:contents}
 .brand{display:flex;align-items:center;gap:12px;animation:rise .6s var(--ease) both}
-.brand img{width:44px;height:44px;border-radius:13px;box-shadow:0 10px 30px -10px rgba(124,92,255,.9)}
+.brand img{width:46px;height:46px;filter:drop-shadow(0 8px 16px rgba(124,92,255,.5))}
 .brand b{display:block;font-size:17px;letter-spacing:-.01em}
 .brand small{color:var(--muted);font-size:12px;font-weight:500}
 .brand .sp{flex:1}
@@ -173,6 +173,47 @@ body.gestor .file .fn a{cursor:pointer}
 .ri .tx b{font-weight:700}
 .ri .tx small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ri .tm{flex:none;color:var(--muted);font-size:11.5px;text-align:right}
+.lnk{background:none;border:0;color:var(--muted);font-size:13px;margin-top:14px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.lnk:hover{color:var(--text)}
+.lhint{color:var(--muted);font-size:12px;margin:-6px 0 14px!important;text-align:left}
+#lbtn{position:relative;overflow:hidden}
+#lbtn.lp::after{content:"";position:absolute;inset:0;background:rgba(255,255,255,.35);transform-origin:left;animation:lpfill 3s linear forwards;pointer-events:none}
+@keyframes lpfill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+body.cliente #bFolder,body.cliente #jFolder,body.cliente .solo-admin{display:none!important}
+body.cliente .file .fn a{cursor:pointer}
+#comoBar{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:9px 14px;background:linear-gradient(90deg,rgba(251,191,36,.95),rgba(245,158,11,.95));color:#1c1203;font-size:13.5px;font-weight:600}
+#comoBar .btn{background:#1c1203;color:#fde68a;border-color:transparent}
+.pcard{display:flex;gap:12px;align-items:flex-start;padding:12px 13px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid var(--line);margin-bottom:8px}
+.pcard .pi{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;font-weight:800;font-size:16px;background:linear-gradient(135deg,rgba(124,92,255,.35),rgba(34,211,238,.25));border:1px solid rgba(124,92,255,.4)}
+.pcard .pt{flex:1;min-width:0}
+.pcard .pt b{display:block;font-size:14px}
+.pcard .pt small{display:block;color:var(--muted);font-size:12px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pcard .pa{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.pcard .pa .btn{padding:6px 10px;font-size:12px;border-radius:10px}
+.pcard.susp{opacity:.6}
+.lchip{display:inline-block;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:7px;margin-left:6px;vertical-align:middle;letter-spacing:.02em}
+.lchip.ok{background:rgba(52,211,153,.15);color:#6ee7b7;border:1px solid rgba(52,211,153,.35)}
+.lchip.mal{background:rgba(248,113,113,.15);color:#fca5a5;border:1px solid rgba(248,113,113,.35)}
+.lchip.pr{background:rgba(251,191,36,.15);color:#fde68a;border:1px solid rgba(251,191,36,.35)}
+.lchip.no{background:rgba(255,255,255,.07);color:var(--muted);border:1px solid var(--line2)}
+.seg2{display:flex;gap:6px;margin-bottom:14px}
+.seg2 button{flex:1;padding:10px;border-radius:12px;border:1px solid var(--line2);color:var(--muted);font-weight:700;font-size:13px;background:transparent}
+.seg2 button.on{color:#fff;background:rgba(124,92,255,.25);border-color:rgba(124,92,255,.55)}
+.row2{display:flex;gap:10px}.row2>*{flex:1;min-width:0}
+.chk2{display:flex;align-items:center;gap:9px;font-size:13.5px;color:var(--text);margin:0 0 14px;cursor:pointer;text-transform:none!important;letter-spacing:0!important;font-weight:500!important}
+.chk2 input{width:18px;height:18px;accent-color:#7c5cff}
+.kbox{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid var(--line);margin-bottom:10px}
+.kbox .kt{font-size:13px;color:var(--muted);margin:0 0 10px}
+.kbox .kl{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-family:ui-monospace,monospace;font-size:13px}
+.kbox .kl:first-of-type{border-top:0}
+.kbox .kl span{flex:1}
+#licov{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 30% 20%,rgba(124,92,255,.35),transparent 55%),radial-gradient(circle at 75% 80%,rgba(34,211,238,.22),transparent 55%),rgba(5,5,14,.97)}
+#licov .lc{width:min(420px,100%);text-align:center;padding:30px 24px;border-radius:24px;background:rgba(21,21,43,.92);border:1px solid var(--line2);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+#licov .li{font-size:44px;margin-bottom:8px}
+#licov h2{margin:0 0 6px;font-size:21px}
+#licov p{color:var(--muted);font-size:14px;line-height:1.55;margin:0 0 16px}
+#licov .btn{width:100%;margin-top:8px;padding:13px;justify-content:center}
+#licov .cod{display:inline-block;font-family:ui-monospace,monospace;letter-spacing:.06em;padding:6px 10px;border-radius:9px;background:rgba(255,255,255,.08);border:1px solid var(--line2);cursor:pointer;color:var(--text)}
 .mes{margin:0 0 14px}
 .mes:last-child{margin-bottom:0}
 .mes h4{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:13px;font-weight:800;letter-spacing:.02em}
@@ -398,21 +439,38 @@ body.gestor .file .fn a{cursor:pointer}
 <!-- ============ LOGIN ============ -->
 <section id="login" hidden>
   <form class="lcard glass" id="lform" autocomplete="on">
-    <img class="logo" src="icon.svg" alt="">
+    <img class="logo" src="icon-512.png" alt="">
     <h1>Trimestres <span class="gtext">IVA</span></h1>
-    <p>FuturMovil · Documentación trimestral</p>
-    <div class="field"><input id="lpass" type="password" placeholder="Clave de acceso" autocomplete="current-password" required></div>
+    <p>Tu documentación trimestral, siempre en orden</p>
+    <div class="field"><input id="lmail" type="email" placeholder="Correo electrónico" autocomplete="username" inputmode="email"></div>
+    <div class="field pw"><input id="lpass" type="password" placeholder="Contraseña" autocomplete="current-password" required><button type="button" class="iconbtn eye" data-eye="lpass" title="Mostrar"><svg class="ico"><use href="#i-eye"/></svg></button></div>
     <button class="btn primary" type="submit" id="lbtn">Entrar</button>
+    <button type="button" class="lnk" id="lolv">¿Olvidaste tu contraseña?</button>
     <div class="err" id="lerr"></div>
+  </form>
+  <form class="lcard glass" id="lrec" hidden autocomplete="on">
+    <img class="logo" src="icon-512.png" alt="">
+    <h1>Nueva <span class="gtext">contraseña</span></h1>
+    <p id="rTxt">Escribe tu correo y te enviaremos un código para crear una contraseña nueva.</p>
+    <div class="field"><input id="rMail" type="email" placeholder="Correo electrónico" autocomplete="username" required></div>
+    <div id="rPaso2" hidden>
+      <div class="field"><input id="rCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Código de 6 cifras" style="text-align:center;letter-spacing:6px;font-size:20px"></div>
+      <div class="field pw"><input id="rPass" type="password" placeholder="Contraseña nueva" autocomplete="new-password"><button type="button" class="iconbtn eye" data-eye="rPass" title="Mostrar"><svg class="ico"><use href="#i-eye"/></svg></button></div>
+      <p class="lhint">Mínimo 8 caracteres, solo letras y números, con alguna letra y algún número.</p>
+    </div>
+    <button class="btn primary" type="submit" id="rBtn">Enviarme el código</button>
+    <button type="button" class="lnk" id="rVolver">Volver a entrar</button>
+    <div class="err" id="rErr"></div>
   </form>
 </section>
 
 <!-- ============ APP ============ -->
+<div id="comoBar" hidden><span>👁️ Estás viendo el subpanel <b id="comoNom"></b> como lo ve tu cliente</span><button class="btn sm" id="comoSalir">Volver a mi panel</button></div>
 <div id="app" hidden>
   <aside class="side">
     <div class="brand">
-      <img src="icon.svg" alt="">
-      <div><b>Trimestres IVA<span class="rolchip">GESTOR</span></b><small>FuturMovil</small></div>
+      <img src="icon-192.png" alt="">
+      <div><b>Trimestres IVA<span class="rolchip">GESTOR</span></b><small id="brandSub">FuturMovil</small></div>
       <div class="sp"></div>
       <i class="sync" id="sync" title="Sincronizado"></i>
       <button class="iconbtn" id="bRefresh" title="Actualizar"><svg class="ico"><use href="#i-refresh"/></svg></button>
@@ -509,28 +567,11 @@ body.gestor .file .fn a{cursor:pointer}
 </div>
 
 <div class="ov" id="mAj">
-  <form class="sheet" id="fAj" autocomplete="on">
-    <div class="grab"></div>
-    <h2>Ajustes</h2>
-    <p class="sub">Contraseñas de acceso y registro de quién entra</p>
-    <input type="text" name="username" autocomplete="username" value="Trimestres IVA FuturMovil" hidden>
-    <div class="ajsec">
-      <h3>Contraseñas</h3>
-      <p class="hint">Son independientes: si cambias una, la otra sigue funcionando. Se guardan en la pestaña «Ajustes» del Sheet.</p>
-      <label for="aAdmin">Mi contraseña</label>
-      <div class="field pw"><input id="aAdmin" type="password" autocomplete="new-password" required minlength="4"><button type="button" class="iconbtn eye" data-eye="aAdmin" title="Mostrar"><svg class="ico"><use href="#i-eye"/></svg></button></div>
-      <label for="aGestor">Contraseña del gestor</label>
-      <div class="field pw"><input id="aGestor" type="password" autocomplete="off" placeholder="Sin contraseña: el gestor no puede entrar"><button type="button" class="iconbtn eye" data-eye="aGestor" title="Mostrar"><svg class="ico"><use href="#i-eye"/></svg></button></div>
-      <button type="submit" class="btn primary" id="aSave" style="width:100%;padding:13px">Guardar contraseñas</button>
-    </div>
-    <div class="ajsec">
-      <h3>Registro de accesos</h3>
-      <p class="hint">Cada vez que alguien entra, sube o quita un documento queda apuntado aquí (y en la pestaña «Accesos» del Sheet).</p>
-      <div class="regf" id="regf"><button type="button" data-q="" class="on">Todos</button><button type="button" data-q="Yo">Yo</button><button type="button" data-q="Gestor">Gestor</button></div>
-      <div class="reg" id="reg"></div>
-    </div>
-    <div class="foot"><button type="button" class="btn" data-close>Cerrar</button></div>
-  </form>
+  <form class="sheet" id="fAj" autocomplete="on"><div class="grab"></div><div id="ajBox"></div></form>
+</div>
+
+<div class="ov" id="mGen">
+  <div class="sheet"><div class="grab"></div><div id="genBox"></div></div>
 </div>
 
 <div class="ov" id="mConf">
@@ -566,6 +607,8 @@ body.gestor .file .fn a{cursor:pointer}
 
 <script>
 /* ======================== CONFIG ======================== */
+const LIC_API = 'https://script.google.com/macros/s/AKfycbxTaSviHO-j8OwVnQa0aPMeOYc4Q3pLr5tyAZ5IikVdsghZbFJ4pXtBKFdIIk9KGEZe/exec';
+const APP_ID = 'trimestre', SOPORTE = '633200100';
 const API = 'https://script.google.com/macros/s/AKfycbwUpSfh8QJ_HASgPYQljFTA89Sj1YzYzusn5dNhPGwaRDqfNim51Xj798rPNXu790u6/exec';
 const MAX_MB = 25;
 const JUST = '__just'; // id especial: justificantes presentados del trimestre
@@ -578,6 +621,7 @@ const ICONOS = { '📄':'documento','🧾':'factura','🏠':'local','📱':'movi
   'i:iva':'iva','i:comisiones':'comisiones','i:router':'router','i:datafono':'datafono','i:alquiler':'alquiler','i:nomina':'nomina','i:seguro':'seguro','i:publicidad':'publicidad','i:otros':'otros',
   'i:mercadona':'mercadona','i:amazon':'amazon','i:mediamarkt':'mediamarkt','i:corteingles':'corteingles','i:simyo':'simyo','i:o2':'o2','i:finetwork':'finetwork','i:digi':'digi','i:cajadiaria':'cajadiaria','i:adobe':'adobe','i:ia':'ia','i:drive':'drive','i:accesorios':'accesorios' };
 const EMOS = ['📄','🧾','i:iva','🏠','i:alquiler','📱','📡','i:router','i:comisiones','🛒','👤','💶','i:datafono','🏦','i:nomina','⚡','💧','📞','🚗','⛽','🧮','📦','💼','🛠️','i:seguro','i:publicidad','i:mercadona','i:amazon','i:mediamarkt','i:corteingles','i:simyo','i:o2','i:finetwork','i:digi','i:cajadiaria','i:adobe','i:ia','i:drive','i:accesorios','i:otros'];
+const MARCAS = ['i:mercadona','i:amazon','i:mediamarkt','i:corteingles','i:simyo','i:o2','i:finetwork','i:digi','i:cajadiaria','i:adobe','i:ia','i:drive','i:accesorios'];
 const icoHTML = v => ICONOS[v] ? `<img src="iconos/${ICONOS[v]}.png" alt="" loading="lazy" draggable="false">` : esc(v || '📄');
 const QN = ['1er','2º','3er','4º'];
 const QM = ['Enero – Marzo','Abril – Junio','Julio – Septiembre','Octubre – Diciembre'];
@@ -590,8 +634,9 @@ const LS = {
   del(k){ try{ localStorage.removeItem(k); }catch(e){} }
 };
 const S = {
-  pass: LS.get('tri_pass', '') || (() => { try{ return sessionStorage.getItem('tri_pass') || ''; }catch(e){ return ''; } })(),
-  rol: LS.get('tri_rol', 'admin'),
+  token: LS.get('tri_tok', '') || (() => { try{ return sessionStorage.getItem('tri_tok') || ''; }catch(e){ return ''; } })(),
+  rol: LS.get('tri_rol', 'admin'), panel: '', nombre: '',
+  como: (() => { try{ return sessionStorage.getItem('tri_como') || ''; }catch(e){ return ''; } })(),
   tri: defaultTri(),
   year: 0,
   tareas: [], archivos: [], resumen: {}, carpeta: '',
@@ -619,13 +664,19 @@ function deadline(t){
 }
 
 /* ======================== API ======================== */
+async function api0(accion, data = {}){
+  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ accion, token: S.token, como: S.como || undefined, disp: disp() }, data)) });
+  return r.json();
+}
 async function api(accion, data = {}){
   setSync('busy');
   try{
-    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ accion, pass: S.pass, disp: disp(), ...data }) });
-    const j = await r.json();
+    let j = await api0(accion, data);
+    if (!j.ok && j.error === 'LIC'){ await licFlujo(j); j = await api0(accion, data); }
     if (!j.ok){
-      if (j.error === 'CLAVE'){ logout(true); throw new Error('Clave incorrecta'); }
+      if (j.error === 'SESION'){ logout(true, j.msg); throw new Error(j.msg || 'Sesión caducada'); }
+      if (j.error === 'SUSP'){ suspPantalla(); throw new Error('Panel suspendido'); }
+      if (j.error === 'LIC'){ throw new Error('La licencia de este panel no está activa'); }
       throw new Error(j.error || 'Error');
     }
     setSync('ok');
@@ -637,15 +688,12 @@ async function api(accion, data = {}){
 }
 function setSync(s){ const el = $('#sync'); if (!el) return; el.className = 'sync' + (s === 'busy' ? ' busy' : s === 'off' ? ' off' : ''); el.title = s === 'busy' ? 'Guardando…' : s === 'off' ? 'Sin conexión' : 'Sincronizado'; }
 
-// Subida con fetch "simple" (sin preflight CORS). XHR con upload.onprogress fuerza un OPTIONS
-// que Apps Script no acepta y da "Error de red", así que el progreso se simula.
+// Subida con fetch "simple" (sin preflight CORS); el progreso se simula.
 async function uploadXHR(payload, onProg){
   let p = 0; onProg(0.02);
   const t = setInterval(() => { p = Math.min(0.92, p + (0.95 - p) * 0.08); onProg(p); }, 250);
   try{
-    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ accion: 'subir', pass: S.pass, disp: disp(), ...payload }) });
-    const j = await r.json();
-    if (!j.ok) throw new Error(j.error === 'CLAVE' ? 'Clave incorrecta' : (j.error || 'Error'));
+    const j = await api('subir', payload);
     onProg(1);
     return j;
   }catch(e){
@@ -653,41 +701,208 @@ async function uploadXHR(payload, onProg){
   }finally{ clearInterval(t); }
 }
 
+/* ======================== LICENCIA (subpaneles) ======================== */
+// El estado lo da el programa de Licencias, firmado; el servidor de la app lo comprueba.
+async function licApi(o){
+  const r = await fetch(LIC_API, { method: 'POST', credentials: 'omit', cache: 'no-store', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ a: 'sub', app: APP_ID }, o)) });
+  return r.json();
+}
+async function licEstadoDe(cod){
+  let e; try{ e = await licApi({ op: 'estado', codigo: cod }); }catch(x){ throw new Error('No se ha podido comprobar la licencia. Revisa tu conexión'); }
+  if (!e || !e.ok) throw new Error('No se ha podido comprobar la licencia');
+  return e;
+}
+async function licFlujo(j){
+  const e = await licEstadoDe(j.codigo);
+  const r = await api0('licEstado', { est: { codigo: e.codigo, estado: e.estado, vence: e.vence, tipo: e.tipo, exp: e.exp, firma: e.firma } });
+  if (r.ok && r.mal){ licPantalla(e); throw new Error('La licencia de este panel no está activa'); }
+}
+const eur = n => { n = Math.round(Number(n || 0) * 100) / 100; return (n % 1 ? n.toFixed(2).replace('.', ',') : String(n)) + ' €'; };
+const fEs = f => String(f || '').slice(0, 10).split('-').reverse().join('/');
+function waSoporte(txt){ const n = String(SOPORTE).replace(/\D/g, ''); return 'https://wa.me/' + (n.length === 9 ? '34' + n : n) + '?text=' + encodeURIComponent(txt); }
+function licPantalla(L, cerrable){
+  const v = $('#licov'); if (v) v.remove();
+  const est = L.estado;
+  const tit = est === 'vencida' ? 'Licencia pendiente de pago' : est === 'bloqueada' ? 'Panel bloqueado' : est === 'inexistente' ? 'Licencia no válida' : 'Licencia del panel';
+  const txt = est === 'vencida' ? 'El periodo de tu licencia ha terminado. Renuévala para seguir usando tu panel: tus documentos siguen guardados.'
+    : est === 'bloqueada' ? 'Este panel está bloqueado. Ponte en contacto con soporte.'
+    : est === 'inexistente' ? 'La licencia de este panel ya no está registrada. Ponte en contacto con soporte.'
+    : L.tipo === 'vitalicia' ? 'Tu licencia es vitalicia: no tienes ningún pago pendiente.'
+    : (L.vence ? 'Tu licencia está activa hasta el ' + fEs(L.vence) + (L.dias != null && L.dias >= 0 ? ' (' + L.dias + ' día' + (L.dias === 1 ? '' : 's') + ')' : '') + '.' : 'Tu licencia está activa.');
+  const pagos = (L.pagos || []).filter(x => x.url);
+  const d = document.createElement('div'); d.id = 'licov';
+  d.innerHTML = `<div class="lc"><div class="li">${est === 'vencida' || est === 'bloqueada' || est === 'inexistente' ? '🔒' : '🛡️'}</div><h2>${tit}</h2><p>${esc(txt)}</p>
+    ${pagos.length && est !== 'inexistente' && est !== 'bloqueada' ? pagos.map((x, i) => `<a class="btn ${i ? '' : 'primary'}" href="${esc(x.url)}" target="_blank" rel="noopener">Pagar ${x.meses === 1 ? '1 mes' : x.meses + ' meses'} · ${eur(x.importe)}</a>`).join('') + `<p style="font-size:12.5px;margin:12px 0 0">Al pagar, escribe en el <b>motivo del pago</b> este código y tu licencia se renovará sola en unos minutos:<br><span class="cod" id="licCod">${esc(L.codigo)} · Copiar</span></p>` : ''}
+    <a class="btn" href="${waSoporte('Hola, te escribo por la licencia de mi panel de Trimestres IVA' + (L.codigo ? ' (' + L.codigo + ')' : '') + '.')}" target="_blank" rel="noopener">💬 Hablar con soporte</a>
+    ${cerrable ? '<button class="btn ghost" id="licX">Cerrar</button>' : '<button class="btn ghost" id="licRe">Ya he pagado · comprobar de nuevo</button><button class="lnk" id="licOut">Cerrar sesión</button>'}</div>`;
+  document.body.appendChild(d);
+  const c = $('#licCod'); if (c) c.onclick = () => navigator.clipboard.writeText(L.codigo).then(() => toast('Código copiado'));
+  const x = $('#licX'); if (x) x.onclick = () => d.remove();
+  const re = $('#licRe'); if (re) re.onclick = () => location.reload();
+  const o = $('#licOut'); if (o) o.onclick = () => { d.remove(); logout(); };
+}
+function suspPantalla(){
+  if ($('#licov')) return;
+  const d = document.createElement('div'); d.id = 'licov';
+  d.innerHTML = `<div class="lc"><div class="li">⏸️</div><h2>Panel suspendido</h2><p>Este panel está suspendido temporalmente. Ponte en contacto con soporte para reactivarlo.</p><a class="btn primary" href="${waSoporte('Hola, mi panel de Trimestres IVA está suspendido.')}" target="_blank" rel="noopener">💬 Hablar con soporte</a><button class="lnk" id="licOut">Cerrar sesión</button></div>`;
+  document.body.appendChild(d);
+  $('#licOut').onclick = () => { d.remove(); logout(); };
+}
+
 /* ======================== LOGIN ======================== */
+document.addEventListener('click', e => { const b = e.target.closest('[data-eye]'); if (!b) return; const i = document.getElementById(b.dataset.eye); if (i) i.type = i.type === 'password' ? 'text' : 'password'; });
+function guardaToken(j){
+  S.token = j.token;
+  LS.del('tri_tok'); try{ sessionStorage.removeItem('tri_tok'); }catch(e){}
+  if (j.rol === 'gestor'){ try{ sessionStorage.setItem('tri_tok', j.token); }catch(e){} }
+  else LS.set('tri_tok', j.token);
+  try{ sessionStorage.setItem('tri_log', '1'); }catch(e){}
+}
+function errLogin(el, msg){
+  el.textContent = msg;
+  const c = el.closest('.lcard'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake');
+  if (navigator.vibrate) navigator.vibrate(120);
+}
 $('#lform').addEventListener('submit', async e => {
   e.preventDefault();
-  const p = $('#lpass').value.trim(); if (!p) return;
-  const b = $('#lbtn'); b.disabled = true; b.textContent = 'Comprobando…'; $('#lerr').textContent = '';
+  const b = $('#lbtn'); if (b._lp) return;
+  const email = $('#lmail').value.trim(), password = $('#lpass').value.trim(); if (!password) return;
+  b.disabled = true; b.textContent = 'Comprobando…'; $('#lerr').textContent = '';
   try{
-    S.pass = p;
-    const j = await api('login', { registrar: true, disp: disp() });
-    if (j.rol === 'gestor'){ LS.del('tri_pass'); try{ sessionStorage.setItem('tri_pass', p); }catch(e){} }
-    else LS.set('tri_pass', p);
-    setRol(j.rol);
-    try{ sessionStorage.setItem('tri_log', '1'); }catch(e){}
-    showApp();
-  }catch(err){
-    S.pass = '';
-    $('#lerr').textContent = err.message === 'Clave incorrecta' ? 'Clave incorrecta' : 'No se pudo conectar: ' + err.message;
-    const c = $('.lcard'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake');
-    if (navigator.vibrate) navigator.vibrate(120);
-  }finally{ b.disabled = false; b.textContent = 'Entrar'; }
+    const j = await api0('login', { email, password });
+    if (!j.ok) throw new Error(j.error || 'No se pudo entrar');
+    guardaToken(j); await entra(j, true);
+  }catch(err){ errLogin($('#lerr'), err.message === 'Failed to fetch' ? 'No se pudo conectar. Revisa tu conexión' : err.message); }
+  finally{ b.disabled = false; b.textContent = 'Entrar'; }
 });
-function logout(silent){
-  S.pass = ''; LS.del('tri_pass'); LS.del('tri_rol'); try{ sessionStorage.removeItem('tri_pass'); }catch(e){}
-  $('#app').hidden = true; $('#login').hidden = false; $('#lpass').value = '';
-  if (silent) $('#lerr').textContent = 'Tu clave ya no es válida, vuelve a entrar';
-  setTimeout(() => $('#lpass').focus(), 100);
+// ¿Olvidaste tu contraseña? → código por correo → contraseña nueva
+let recPaso = 1;
+$('#lolv').onclick = () => { recPaso = 1; $('#rMail').value = $('#lmail').value.trim(); $('#rPaso2').hidden = true; $('#rBtn').textContent = 'Enviarme el código'; $('#rErr').textContent = ''; $('#rTxt').textContent = 'Escribe tu correo y te enviaremos un código para crear una contraseña nueva.'; $('#lform').hidden = true; $('#lrec').hidden = false; setTimeout(() => $('#rMail').focus(), 100); };
+$('#rVolver').onclick = () => { $('#lrec').hidden = true; $('#lform').hidden = false; };
+$('#lrec').addEventListener('submit', async e => {
+  e.preventDefault();
+  const b = $('#rBtn'), email = $('#rMail').value.trim(); b.disabled = true; $('#rErr').textContent = '';
+  try{
+    if (recPaso === 1){
+      const j = await api0('olvido', { email }); if (!j.ok) throw new Error(j.error);
+      recPaso = 2; $('#rPaso2').hidden = false; b.textContent = 'Guardar y entrar';
+      $('#rTxt').textContent = 'Si ese correo tiene cuenta, te acabamos de enviar un código de 6 cifras (mira también en spam). Escríbelo junto a tu contraseña nueva.';
+      setTimeout(() => $('#rCode').focus(), 100);
+    } else {
+      const j = await api0('reset', { email, code: $('#rCode').value.trim(), password: $('#rPass').value.trim() }); if (!j.ok) throw new Error(j.error);
+      toast('🔒 Contraseña nueva guardada'); $('#lrec').hidden = true; $('#lform').hidden = false;
+      guardaToken(j); await entra(j, true);
+    }
+  }catch(err){ errLogin($('#rErr'), err.message === 'Failed to fetch' ? 'No se pudo conectar' : err.message); }
+  finally{ b.disabled = false; }
+});
+async function salirSesion(){ try{ await api0('salir'); }catch(e){} logout(); }
+function logout(silent, msg){
+  S.token = ''; S.como = ''; LS.del('tri_tok'); LS.del('tri_rol'); LS.del('tri_pass');
+  try{ sessionStorage.removeItem('tri_tok'); sessionStorage.removeItem('tri_como'); sessionStorage.removeItem('tri_log'); }catch(e){}
+  document.body.classList.remove('gestor', 'cliente');
+  $('#comoBar').hidden = true; $('#app').hidden = true; $('#login').hidden = false; $('#lrec').hidden = true; $('#lform').hidden = false; $('#lpass').value = '';
+  $('#lerr').textContent = silent ? (msg || 'Tu sesión ha caducado, vuelve a entrar') : '';
+  setTimeout(() => ($('#lmail').value ? $('#lpass') : $('#lmail')).focus(), 100);
 }
-function showApp(){
+/* Aplica quién ha entrado (rol, subpanel) y abre la app */
+async function entra(j){
+  S.rol = j.rol || 'admin'; S.panel = j.panel || ''; S.nombre = j.nombre || '';
+  LS.set('tri_rol', S.rol);
+  document.body.classList.toggle('gestor', S.rol === 'gestor');
+  document.body.classList.toggle('cliente', !!S.panel);
+  $('#brandSub').textContent = S.panel ? S.nombre : 'FuturMovil';
+  $('#comoBar').hidden = !j.como; if (j.como) $('#comoNom').textContent = S.nombre;
   $('#login').hidden = true; $('#app').hidden = false;
-  setRol(S.rol);
   loadTri(S.tri);
-  // Una entrada por sesión en el registro (al abrir la app con la clave ya guardada)
-  let ya = false; try{ ya = sessionStorage.getItem('tri_log') === '1'; sessionStorage.setItem('tri_log', '1'); }catch(e){}
-  if (!ya) api('login', { registrar: true, disp: disp() }).then(j => setRol(j.rol)).catch(() => {});
 }
-function setRol(r){ S.rol = r || 'admin'; LS.set('tri_rol', S.rol); document.body.classList.toggle('gestor', S.rol === 'gestor'); }
+async function showApp(){
+  let ya = false; try{ ya = sessionStorage.getItem('tri_log') === '1'; sessionStorage.setItem('tri_log', '1'); }catch(e){}
+  try{ const j = await api('yo', { registrar: !ya }); await entra(j); }
+  catch(e){ if (S.token && !/sesión|Sesión|suspendido|licencia|existe/.test(e.message)){ $('#login').hidden = true; $('#app').hidden = false; toast('Sin conexión: ' + e.message, 'err'); } }
+}
+function verComo(id){
+  S.como = id || ''; try{ id ? sessionStorage.setItem('tri_como', id) : sessionStorage.removeItem('tri_como'); }catch(e){}
+  while (curM) closeM();
+  S.tareas = []; S.archivos = []; S.resumen = {}; S.tri = defaultTri(); S.year = +S.tri.slice(0, 4);
+  api('yo').then(j => entra(j)).catch(err => toast(err.message, 'err'));
+}
+$('#comoSalir').onclick = () => verComo('');
+
+/* ---------- Llave NFC: mantener «Entrar» 3 segundos ---------- */
+(function bindLongPress(btn){
+  let t = null;
+  const stop = () => { if (t){ clearTimeout(t); t = null; } btn.classList.remove('lp'); if (btn._lp) setTimeout(() => { btn._lp = false; }, 500); };
+  btn.addEventListener('pointerdown', e => { if (e.button > 0) return; btn.classList.add('lp'); t = setTimeout(() => { t = null; btn._lp = true; btn.classList.remove('lp'); if (navigator.vibrate) navigator.vibrate(60); llaveModal(); }, 3000); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => btn.addEventListener(ev, stop));
+  btn.addEventListener('contextmenu', e => e.preventDefault());
+})($('#lbtn'));
+function gen(html){ $('#genBox').innerHTML = html; openM('#mGen'); }
+/* modo: '' entrar · código de 24 = pasar la llave para otro dispositivo · 'add' = añadir llave desde Ajustes */
+function llaveModal(modo){
+  const nfc = 'NDEFReader' in window, par = modo && modo !== 'add' ? modo : '';
+  if (!nfc && !modo) return llaveQr();
+  gen(`<h2>🔑 ${par ? 'Pasa la llave para el otro dispositivo' : modo === 'add' ? 'Añadir otra llave' : 'Entrar con llave NFC'}</h2>
+    <p class="sub">Pulsa el botón y acerca tu llave a la parte de atrás del móvil.</p>
+    <div style="display:grid;gap:10px">
+      <button class="btn primary" id="lvLeer" style="padding:14px;justify-content:center">📡 Leer llave NFC</button>
+      ${modo ? '' : '<button class="btn" id="lvQr" style="padding:14px;justify-content:center">📱 Pasarla con otro móvil (QR)</button>'}
+      <button class="btn ghost" data-close style="justify-content:center">Cancelar</button></div>
+    <p class="sub" id="lvSt" style="text-align:center;margin-top:12px"></p>`);
+  if (!nfc){ $('#lvLeer').remove(); $('#lvSt').textContent = 'Este dispositivo no puede leer la llave. Hace falta un Android con Chrome.'; return; }
+  const q = $('#lvQr'); if (q) q.onclick = llaveQr;
+  $('#lvLeer').onclick = async () => {
+    const st = $('#lvSt'), b = $('#lvLeer'), ctl = new AbortController(); let lector;
+    try{ lector = new NDEFReader(); await lector.scan({ signal: ctl.signal }); }
+    catch(e){ st.textContent = e.name === 'NotAllowedError' ? 'Permite el uso de NFC para leer la llave' : 'No se ha podido activar el lector NFC. ¿Tienes el NFC encendido?'; return; }
+    b.disabled = true; b.textContent = '📡 Acerca la llave…'; st.textContent = '';
+    let ocupado = false;
+    const vigila = setInterval(() => { if (!$('#lvLeer') || !$('#mGen').classList.contains('show')){ ctl.abort(); clearInterval(vigila); } }, 500);
+    lector.onreadingerror = () => { if (!ocupado) st.textContent = 'No se ha podido leer la llave, acércala otra vez'; };
+    lector.onreading = async ev => {
+      if (ocupado) return;
+      const sn = String(ev.serialNumber || '');
+      if (!sn){ st.textContent = 'Esta llave no tiene un número legible'; return; }
+      ocupado = true; if (navigator.vibrate) navigator.vibrate(80); st.textContent = '⏳ Comprobando llave…';
+      try{
+        const r = modo === 'add' ? await api('llaveAnadir', { llave: sn }) : await api0(par ? 'llaveParLeer' : 'llaveNfc', { codigo: par, llave: sn });
+        if (!r.ok) throw new Error(r.error);
+        ctl.abort(); clearInterval(vigila);
+        if (par) return gen(`<h2>✅ Llave ${r.nueva ? 'guardada' : 'correcta'}</h2><p class="sub">Ya puedes mirar el otro dispositivo: entrará solo.</p><button class="btn primary" data-close style="width:100%;padding:14px;justify-content:center">Cerrar</button>`);
+        if (modo === 'add'){ closeM(); toast('🔑 Llave añadida'); ajLlaves(); return; }
+        llaveEntra(r);
+      }catch(e){ ocupado = false; const s2 = $('#lvSt'); if (s2) s2.textContent = '⚠️ ' + e.message; }
+    };
+  };
+}
+async function llaveEntra(r){ closeM(); guardaToken(r); toast(r.nueva ? '🔑 Llave guardada: desde ahora se pedirá siempre esta' : 'Hola, administrador 👋'); await entra(r); }
+async function llaveQr(){
+  gen(`<h2>Escanea con el móvil de la llave</h2>
+    <div style="text-align:center;margin:12px 0"><div id="lvqr" style="background:#fff;padding:12px;border-radius:14px;display:inline-block;min-width:220px;min-height:220px"></div></div>
+    <p class="sub">Abre el enlace en un Android con NFC, acerca tu llave por detrás del móvil y esta pantalla entrará sola.</p>
+    <p id="lvSt" class="sub" style="text-align:center">⏳ Preparando el código…</p>
+    <button class="btn ghost" data-close style="width:100%;justify-content:center">Cancelar</button>`);
+  let s;
+  try{ s = await api0('llavePar'); if (!s.ok) throw new Error(s.error); await cargaQR(); }catch(e){ const st = $('#lvSt'); if (st) st.textContent = '⚠️ ' + e.message; return; }
+  if (!$('#lvqr')) return;
+  new QRCode($('#lvqr'), { text: location.origin + location.pathname + '?llave=' + s.codigo, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.M });
+  $('#lvSt').textContent = '⏳ Esperando la llave…';
+  const tick = async () => {
+    if (!$('#lvqr') || !$('#mGen').classList.contains('show')) return;
+    try{
+      const r = await api0('llaveEstado', { codigo: s.codigo });
+      const st = $('#lvSt'); if (!st || !$('#lvqr')) return;
+      if (r.estado === 'ok') return llaveEntra(r);
+      if (r.estado === 'denegado'){ st.innerHTML = '⚠️ ' + esc(r.motivo || 'Llave no autorizada') + '<br><button class="lnk" onclick="llaveQr()">Probar otra vez</button>'; return; }
+      if (r.estado === 'caducado'){ st.innerHTML = '⏳ El código ha caducado.<br><button class="lnk" onclick="llaveQr()">Generar otro</button>'; return; }
+    }catch(e){}
+    setTimeout(tick, 1500);
+  };
+  setTimeout(tick, 1500);
+}
+let qrP = null;
+function cargaQR(){ if (window.QRCode) return Promise.resolve(); return qrP || (qrP = new Promise((ok, ko) => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'; sc.onload = ok; sc.onerror = () => ko(new Error('No se pudo cargar el lector QR')); document.head.appendChild(sc); })); }
+
 function disp(){
   const u = navigator.userAgent;
   const so = /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) ? 'iPad' : /Android/.test(u) ? 'Android' : /Windows/.test(u) ? 'Windows' : /Mac/.test(u) ? 'Mac' : /Linux/.test(u) ? 'Linux' : 'Otro';
@@ -699,7 +914,7 @@ function disp(){
 /* ======================== CARGA ======================== */
 async function loadTri(t, quiet){
   S.tri = t; S.year = triParts(t).y; LS.set('tri_sel', t);
-  const cache = LS.get('tri_cache_' + t, null);
+  const cache = LS.get(cKey(t), null);
   if (!quiet){
     S.open.clear();
     if (cache){ Object.assign(S, cache); render(true); }
@@ -713,7 +928,8 @@ async function loadTri(t, quiet){
     render(!cache && !quiet);
   }catch(e){ S.loading = false; render(); toast('No se pudo cargar: ' + e.message, 'err'); }
 }
-function saveCache(){ LS.set('tri_cache_' + S.tri, { tareas: S.tareas, archivos: S.archivos, resumen: S.resumen, carpeta: S.carpeta }); }
+function cKey(t){ return 'tri_cache_' + (S.como || S.panel || '') + '_' + t; }
+function saveCache(){ LS.set(cKey(S.tri), { tareas: S.tareas, archivos: S.archivos, resumen: S.resumen, carpeta: S.carpeta }); }
 function bumpResumen(){
   S.resumen[S.tri] = { total: S.tareas.length, hechas: S.tareas.filter(t => t.hecho).length };
   if (!S.tareas.length) delete S.resumen[S.tri];
@@ -915,7 +1131,7 @@ async function copiarSiguiente(t, btn){
     if (d.tareas.some(x => x.titulo.trim().toLowerCase() === t.titulo.trim().toLowerCase())){ toast(`“${t.titulo}” ya está en el ${lbl}`); return; }
     await api('add', { tri: to, titulo: t.titulo, notas: '', icono: t.icono || '📄' });
     S.resumen[to] = { total: d.tareas.length + 1, hechas: d.tareas.filter(x => x.hecho).length };
-    LS.del('tri_cache_' + to);
+    LS.del(cKey(to));
     render();
     toast(`➜ “${t.titulo}” copiada al ${lbl}`);
   }catch(e){ toast('No se pudo copiar: ' + e.message, 'err'); }
@@ -1070,7 +1286,7 @@ $('#jList').addEventListener('click', e => {
 /* ---------- Descarga para el gestor (no tiene acceso a tu Drive) ---------- */
 document.addEventListener('click', async e => {
   const a = e.target.closest && e.target.closest('a[data-dl]');
-  if (!a || S.rol !== 'gestor') return;
+  if (!a || (S.rol !== 'gestor' && !S.panel)) return;
   e.preventDefault(); e.stopPropagation();
   if (a.dataset.busy) return; a.dataset.busy = '1';
   const txt = a.textContent; a.textContent = 'Descargando…';
@@ -1087,15 +1303,47 @@ document.addEventListener('click', async e => {
 }, true);
 
 /* ---------- Ajustes ---------- */
-let REG = [], regQ = '';
+let AJ = null, REG = [], regQ = '';
+const pwHTML = (id, val, ph, ac) => `<div class="field pw"><input id="${id}" type="password" value="${esc(val || '')}" placeholder="${esc(ph || '')}" autocomplete="${ac || 'off'}"><button type="button" class="iconbtn eye" data-eye="${id}" title="Mostrar"><svg class="ico"><use href="#i-eye"/></svg></button></div>`;
+const REQ = 'Mínimo 8 caracteres, solo letras y números, con alguna letra y algún número.';
 async function abrirAjustes(){
-  $('#aAdmin').value = ''; $('#aGestor').value = ''; $('#reg').innerHTML = '<div class="skel" style="height:54px"></div>';
+  $('#ajBox').innerHTML = '<h2>Ajustes</h2><div class="skel" style="height:120px;margin-top:14px"></div>';
   openM('#mAj');
-  try{
-    const j = await api('ajustesVer');
-    $('#aAdmin').value = j.admin || ''; $('#aGestor').value = j.gestor || '';
-    REG = j.registro || []; renderReg();
-  }catch(e){ $('#reg').innerHTML = ''; toast('No se pudieron cargar los ajustes: ' + e.message, 'err'); }
+  try{ AJ = await api('ajustesVer'); REG = AJ.registro || []; renderAj(); }
+  catch(e){ $('#ajBox').innerHTML = '<h2>Ajustes</h2><p class="sub">No se pudieron cargar: ' + esc(e.message) + '</p><div class="foot"><button type="button" class="btn" data-close>Cerrar</button></div>'; }
+}
+function renderAj(){
+  const sub = !!S.panel, principal = !sub;
+  $('#ajBox').innerHTML = `
+    <h2>Ajustes${sub ? ' · ' + esc(AJ.nombre || '') : ''}</h2>
+    <p class="sub">${principal ? 'Tu acceso, el de tu gestor, tus subpaneles y el registro de quién entra' : 'Tu acceso, el de tu gestor y el registro de quién entra'}</p>
+    <div class="ajsec">
+      <h3>Tu acceso</h3>
+      <label for="aMail">Correo</label>
+      <div class="field"><input id="aMail" type="email" autocomplete="username" value="${esc(AJ.email || '')}" ></div>
+      <label for="aAdmin">Contraseña</label>
+      ${pwHTML('aAdmin', AJ.admin, '', 'new-password')}
+      <p class="hint">${principal ? 'Tu contraseña no tiene requisitos. También puedes entrar sin correo con el código de Google Authenticator, o con tu llave NFC manteniendo pulsado «Entrar» 3 segundos.' : REQ + ' Si se te olvida, puedes crear otra desde «¿Olvidaste tu contraseña?».'}</p>
+    </div>
+    <div class="ajsec">
+      <h3>Acceso de tu gestor</h3>
+      <p class="hint">Entra con su correo y su contraseña. Puede ver, descargar y subir documentos, pero no puede borrar nada ni entrar en Ajustes. ${REQ}</p>
+      <label for="aGMail">Correo del gestor</label>
+      <div class="field"><input id="aGMail" type="email" autocomplete="off" value="${esc(AJ.gestorMail || '')}" placeholder="Sin correo: tu gestor no puede entrar"></div>
+      <label for="aGestor">Contraseña del gestor</label>
+      ${pwHTML('aGestor', AJ.gestor, 'Contraseña del gestor')}
+      <button type="submit" class="btn primary" id="aSave" style="width:100%;padding:13px;justify-content:center">Guardar accesos</button>
+    </div>
+    ${sub ? '<div class="ajsec" id="ajLic"></div>' : '<div class="ajsec" id="ajTotp"></div><div class="ajsec" id="ajLlaves"></div><div class="ajsec" id="ajPan"></div>'}
+    <div class="ajsec">
+      <h3>Registro de accesos</h3>
+      <p class="hint">Cada vez que alguien entra, sube, descarga o quita un documento queda apuntado aquí${principal ? ' (y en la pestaña «Accesos» del Sheet)' : ''}.</p>
+      <div class="regf" id="regf"><button type="button" data-q="" class="on">Todos</button><button type="button" data-q="Yo">Yo</button><button type="button" data-q="Gestor">Gestor</button></div>
+      <div class="reg" id="reg"></div>
+    </div>
+    <div class="foot"><button type="button" class="btn" data-close>Cerrar</button></div>`;
+  regQ = ''; renderReg();
+  if (sub) ajLic(); else { ajTotp(); ajLlaves(); ajPaneles(); }
 }
 function cuando(iso){
   const d = new Date(iso); if (isNaN(d)) return '';
@@ -1106,26 +1354,166 @@ function cuando(iso){
   return dd === 0 ? 'Hoy ' + h : dd === 1 ? 'Ayer ' + h : d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: d.getFullYear() !== hoy.getFullYear() ? 'numeric' : undefined }) + ' ' + h;
 }
 function renderReg(){
+  if (!$('#reg')) return;
   const fs = REG.filter(r => !regQ || r.quien === regQ);
-  const ic = { 'Entrada': '🔑', 'Subió documento': '📎', 'Quitó documento': '🗑️', 'Marcó descargado': '✅', 'Desmarcó descargado': '↩️', 'Ajustes': '⚙️' };
-  $('#reg').innerHTML = fs.length ? fs.map(r => `<div class="ri"><span class="who ${r.quien === 'Gestor' ? 'ge' : 'yo'}">${esc(r.quien)}</span><div class="tx"><b>${ic[r.accion] || '•'} ${esc(r.accion)}</b>${r.detalle ? `<small>${esc(r.detalle)}</small>` : ''}${r.dispositivo ? `<small>${esc(r.dispositivo)}</small>` : ''}</div><span class="tm">${esc(cuando(r.fecha))}</span></div>`).join('') : `<div class="empty" style="padding:18px"><p>${regQ === 'Gestor' ? 'El gestor todavía no ha entrado' : 'Aún no hay nada en el registro'}</p></div>`;
+  const ic = { 'Entrada': '🔑', 'Subió documento': '📎', 'Descargó documento': '⬇️', 'Quitó documento': '🗑️', 'Marcó descargado': '✅', 'Desmarcó descargado': '↩️', 'Ajustes': '⚙️', 'Subpaneles': '🏢', 'Contraseña': '🔒' };
+  $('#reg').innerHTML = fs.length ? fs.map(r => `<div class="ri"><span class="who ${r.quien === 'Gestor' ? 'ge' : 'yo'}">${esc(r.quien === 'Soporte FuturMovil' ? 'Soporte' : r.quien)}</span><div class="tx"><b>${ic[r.accion] || '•'} ${esc(r.accion)}</b>${r.detalle ? `<small>${esc(r.detalle)}</small>` : ''}${r.dispositivo ? `<small>${esc(r.dispositivo)}</small>` : ''}</div><span class="tm">${esc(cuando(r.fecha))}</span></div>`).join('') : `<div class="empty" style="padding:18px"><p>${regQ === 'Gestor' ? 'El gestor todavía no ha entrado' : 'Aún no hay nada en el registro'}</p></div>`;
 }
 $('#bAjustes').onclick = abrirAjustes;
-$('#regf').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; regQ = b.dataset.q; $$('#regf button').forEach(x => x.classList.toggle('on', x === b)); renderReg(); });
-$('#fAj').addEventListener('click', e => { const b = e.target.closest('[data-eye]'); if (!b) return; const i = $('#' + b.dataset.eye); i.type = i.type === 'password' ? 'text' : 'password'; });
+$('#mAj').addEventListener('click', e => { const b = e.target.closest('#regf button'); if (!b) return; regQ = b.dataset.q; $$('#regf button').forEach(x => x.classList.toggle('on', x === b)); renderReg(); });
 $('#fAj').addEventListener('submit', async e => {
   e.preventDefault();
-  const admin = $('#aAdmin').value.trim(), gestor = $('#aGestor').value.trim();
+  const admin = $('#aAdmin').value.trim(), gestor = $('#aGestor').value.trim(), gestorMail = $('#aGMail').value.trim(), email = $('#aMail').value.trim();
   if (gestor && gestor === admin){ toast('Las dos contraseñas tienen que ser distintas', 'err'); return; }
   const b = $('#aSave'); b.disabled = true; b.textContent = 'Guardando…';
   try{
-    await api('ajustesGuardar', { admin, gestor });
-    S.pass = admin; LS.set('tri_pass', admin);
-    toast('🔒 Contraseñas guardadas');
-    const j = await api('ajustesVer'); REG = j.registro || []; renderReg();
+    await api('ajustesGuardar', { admin, gestor, gestorMail, email });
+    toast('🔒 Accesos guardados');
+    AJ = await api('ajustesVer'); REG = AJ.registro || []; renderReg();
   }catch(err){ toast(err.message, 'err'); }
-  finally{ b.disabled = false; b.textContent = 'Guardar contraseñas'; }
+  finally{ b.disabled = false; b.textContent = 'Guardar accesos'; }
 });
+
+/* --- Licencia del subpanel (lo ve el cliente) --- */
+function ajLic(){
+  const el = $('#ajLic'); if (!el) return; const L = AJ.licencia;
+  el.innerHTML = `<h3>🛡️ Licencia del panel</h3>` + (L ? `<div class="kbox"><p class="kt" style="margin:0 0 8px">${L.tipo === 'vitalicia' ? 'Licencia vitalicia: no tienes pagos pendientes.' : L.vence ? 'Suscripción mensual activa hasta el <b>' + fEs(L.vence) + '</b>.' : 'Suscripción mensual.'}</p><p class="kt" style="margin:0">Código: <b style="font-family:ui-monospace,monospace;color:var(--text)">${esc(L.codigo)}</b></p></div><button type="button" class="btn" id="licVer" style="width:100%;justify-content:center">Ver o renovar la licencia</button>` : '<p class="hint">Tu licencia se está activando. Si ves este mensaje mucho rato, habla con soporte.</p>');
+  const b = $('#licVer'); if (b) b.onclick = async () => { b.disabled = true; try{ licPantalla(await licEstadoDe(L.codigo), true); }catch(e){ toast(e.message, 'err'); } b.disabled = false; };
+}
+
+/* --- Google Authenticator (solo tú) --- */
+async function ajTotp(){
+  const el = $('#ajTotp'); if (!el) return; let st;
+  try{ st = await api('totpEstado'); }catch(e){ return; }
+  if (!$('#ajTotp')) return;
+  el.innerHTML = '<h3>🔐 Google Authenticator</h3>' + (st.activo
+    ? '<p class="hint">✅ <b>Activado.</b> Para entrar deja el correo vacío y escribe en la contraseña el código de 6 cifras.</p><div class="row2"><button type="button" class="btn" id="tRe">Vincular otro móvil</button><button type="button" class="btn ghost" id="tOff">Desactivar</button></div>'
+    : '<p class="hint">Entra sin escribir el correo: solo con el código de 6 cifras de Google Authenticator.</p><button type="button" class="btn" id="tOn" style="width:100%;justify-content:center">Configurar</button>');
+  const b = $('#tOn') || $('#tRe'); if (b) b.onclick = totpSetup;
+  const off = $('#tOff'); if (off) off.onclick = () => confirmar('¿Desactivar Google Authenticator?', 'Dejarás de poder entrar solo con el código de 6 cifras.', async () => { try{ await api('totpQuitar'); toast('Desactivado'); ajTotp(); }catch(e){ toast(e.message, 'err'); } }, 'Desactivar');
+}
+async function totpSetup(){
+  let d; try{ d = await api('totpEmpezar'); await cargaQR(); }catch(e){ return toast(e.message, 'err'); }
+  gen(`<h2>Vincular Google Authenticator</h2>
+    <p class="sub">1. En Google Authenticator pulsa <b>+</b> y luego <b>Escanear un código QR</b>:</p>
+    <div style="text-align:center"><div id="tqr" style="background:#fff;padding:12px;border-radius:14px;display:inline-block"></div></div>
+    <p class="sub" style="font-size:12px;margin-top:10px">¿Estás en el mismo móvil? <a href="${d.uri}" style="color:#a78bfa">Ábrelo en Authenticator</a> o pega esta clave (toca para copiar):<br><code id="tsec" style="display:block;margin-top:6px;padding:8px;border-radius:8px;background:rgba(255,255,255,.08);word-break:break-all;cursor:pointer">${d.secret}</code></p>
+    <p class="sub">2. Escribe el código de 6 cifras que aparece:</p>
+    <div class="field"><input id="tcd" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" style="text-align:center;font-size:22px;letter-spacing:6px"></div>
+    <div class="foot"><button class="btn" data-close>Cancelar</button><button class="btn primary" id="tok2">Activar</button></div>`);
+  new QRCode($('#tqr'), { text: d.uri, width: 200, height: 200, correctLevel: QRCode.CorrectLevel.M });
+  $('#tsec').onclick = () => navigator.clipboard.writeText(d.secret).then(() => toast('Clave copiada'));
+  $('#tok2').onclick = async () => { try{ await api('totpConfirmar', { code: $('#tcd').value.trim() }); closeM(); toast('🔐 Google Authenticator activado'); ajTotp(); }catch(e){ toast(e.message, 'err'); } };
+}
+
+/* --- Llaves NFC (solo tú) --- */
+async function ajLlaves(){
+  const el = $('#ajLlaves'); if (!el) return; let r;
+  try{ r = await api('llaves'); }catch(e){ return; }
+  if (!$('#ajLlaves')) return;
+  el.innerHTML = `<h3>🔑 Llaves NFC</h3><p class="hint">Para entrar con llave, mantén pulsado <b>Entrar</b> 3 segundos en la pantalla de acceso.</p>
+    <div class="kbox">${r.llaves.length ? r.llaves.map((k, i) => `<div class="kl"><span>🔑 ${esc(k)}</span><button type="button" class="iconbtn del" data-kdel="${i}" title="Borrar"><svg class="ico"><use href="#i-trash"/></svg></button></div>`).join('') : '<p class="kt" style="margin:0">No hay ninguna guardada: la primera llave que se pase en la pantalla de acceso quedará como tu llave.</p>'}</div>
+    <button type="button" class="btn" id="kAdd" style="width:100%;justify-content:center">＋ Añadir llave</button>`;
+  $('#kAdd').onclick = () => llaveModal('add');
+  el.querySelectorAll('[data-kdel]').forEach(b => b.onclick = () => confirmar('¿Borrar esta llave?', 'Dejará de servir para entrar en esta app.', async () => { try{ await api('llaveBorrar', { i: +b.dataset.kdel }); toast('Llave borrada'); ajLlaves(); }catch(e){ toast(e.message, 'err'); } }));
+}
+
+/* --- Subpaneles (solo tú) --- */
+let PANS = [], VINC = false;
+async function ajPaneles(){
+  const el = $('#ajPan'); if (!el) return;
+  el.innerHTML = '<h3>🏢 Subpaneles</h3><div class="skel" style="height:60px"></div>';
+  let r; try{ r = await api('panLista'); }catch(e){ el.innerHTML = '<h3>🏢 Subpaneles</h3><p class="hint">No se pudieron cargar: ' + esc(e.message) + '</p>'; return; }
+  PANS = r.paneles; VINC = r.vinculada;
+  if (!$('#ajPan')) return;
+  const chip = p => { if (!p.licencia) return '<span class="lchip no">SIN LICENCIA</span>'; if (p.tipo === 'vitalicia') return '<span class="lchip ok">VITALICIA</span>'; if (p.licEstado === 'vencida' || p.licEstado === 'bloqueada') return '<span class="lchip mal">' + (p.licEstado === 'vencida' ? 'VENCIDA' : 'BLOQUEADA') + '</span>'; return '<span class="lchip ok">MENSUAL</span>'; };
+  el.innerHTML = `<h3>🏢 Subpaneles</h3>
+    <p class="hint">Paneles para tus clientes, con licencia mensual en tu programa de Licencias. Cada cliente solo ve lo suyo, no puede abrir carpetas de Drive y usa los iconos genéricos. Empiezan con 15 días de prueba.</p>
+    ${VINC ? '' : '<div class="kbox"><p class="kt">⚠️ Esta app aún no está vinculada con tu programa de Licencias. Sin el vínculo puedes crear subpaneles, pero no sus licencias.</p><button type="button" class="btn" id="pVinc" style="width:100%;justify-content:center">Vincular con Licencias</button></div>'}
+    ${PANS.length ? PANS.map(p => `<div class="pcard${p.estado === 'suspendido' ? ' susp' : ''}"><div class="pi">${esc((p.nombre || '?').charAt(0).toUpperCase())}</div><div class="pt"><b>${esc(p.nombre)}${chip(p)}${p.estado === 'suspendido' ? '<span class="lchip mal">SUSPENDIDO</span>' : ''}</b>
+      <small>${esc(p.email)}${p.telefono ? ' · ' + esc(p.telefono) : ''}</small>
+      <small>${p.licencia ? 'Licencia ' + esc(p.licencia) + (p.tipo !== 'vitalicia' && p.precio ? ' · ' + eur(Number(p.precio) || 0) + '/mes' : '') + (p.vence ? ' · vence ' + fEs(p.vence) : '') : 'Licencia sin crear'} · ${p.tareas} tareas · ${p.docs} docs${p.gestor ? ' · gestor ✓' : ''}</small>
+      <div class="pa"><button type="button" class="btn primary" data-pa="entrar" data-id="${esc(p.id)}">Entrar</button><button type="button" class="btn" data-pa="editar" data-id="${esc(p.id)}">Editar</button><button type="button" class="btn" data-pa="lic" data-id="${esc(p.id)}">Licencia</button><button type="button" class="btn ghost" data-pa="estado" data-id="${esc(p.id)}">${p.estado === 'suspendido' ? 'Reactivar' : 'Suspender'}</button></div></div></div>`).join('') : '<div class="kbox"><p class="kt" style="margin:0">Todavía no tienes subpaneles.</p></div>'}
+    <button type="button" class="btn primary" id="pNuevo" style="width:100%;padding:13px;justify-content:center;margin-top:4px">＋ Nuevo subpanel</button>`;
+  $('#pNuevo').onclick = () => panForm();
+  const v = $('#pVinc'); if (v) v.onclick = vincular;
+  el.querySelectorAll('[data-pa]').forEach(b => b.onclick = () => {
+    const p = PANS.find(x => x.id === b.dataset.id); if (!p) return;
+    if (b.dataset.pa === 'entrar') verComo(p.id);
+    if (b.dataset.pa === 'editar') panForm(p);
+    if (b.dataset.pa === 'lic') licForm(p);
+    if (b.dataset.pa === 'estado') { const sus = p.estado !== 'suspendido'; confirmar(sus ? '¿Suspender ' + p.nombre + '?' : '¿Reactivar ' + p.nombre + '?', sus ? 'Ni el cliente ni su gestor podrán entrar hasta que lo reactives. Sus documentos no se borran.' : 'El cliente y su gestor podrán volver a entrar.', async () => { try{ await api('panEstado', { id: p.id, estado: sus ? 'suspendido' : 'activo' }); toast(sus ? 'Subpanel suspendido' : 'Subpanel reactivado'); ajPaneles(); }catch(e){ toast(e.message, 'err'); } }, sus ? 'Suspender' : 'Reactivar'); }
+  });
+}
+function claveAzar(){ const a = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ', n = '23456789'; let s = ''; for (let i = 0; i < 7; i++) s += a.charAt(Math.floor(Math.random() * a.length)); for (let i = 0; i < 3; i++) s += n.charAt(Math.floor(Math.random() * n.length)); return s; }
+function tipoSeg(id, val){ return `<div class="seg2" id="${id}"><button type="button" data-v="mensual" class="${val !== 'vitalicia' ? 'on' : ''}">Mensual</button><button type="button" data-v="vitalicia" class="${val === 'vitalicia' ? 'on' : ''}">Vitalicia</button></div>`; }
+function bindSeg(id, fn){ const el = $('#' + id); el.onclick = e => { const b = e.target.closest('button'); if (!b) return; el.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); fn && fn(b.dataset.v); }; fn && fn(el.querySelector('.on').dataset.v); }
+const segVal = id => $('#' + id + ' .on').dataset.v;
+function panForm(p){
+  const nuevo = !p;
+  gen(`<h2>${nuevo ? 'Nuevo subpanel' : 'Editar ' + esc(p.nombre)}</h2>
+    <p class="sub">${nuevo ? 'El cliente entrará con este correo y esta contraseña. Podrá cambiarla en sus Ajustes y darle acceso a su gestor.' : 'Datos de acceso del cliente.'}</p>
+    <label for="pfN">Nombre del cliente o empresa</label><div class="field"><input id="pfN" value="${esc(p ? p.nombre : '')}" maxlength="50" placeholder="Ej: Talleres García"></div>
+    <div class="row2"><div><label for="pfM">Correo</label><div class="field"><input id="pfM" type="email" value="${esc(p ? p.email : '')}" autocomplete="off"></div></div><div><label for="pfT">Teléfono</label><div class="field"><input id="pfT" inputmode="tel" value="${esc(p ? p.telefono : '')}"></div></div></div>
+    <label for="pfC">Contraseña</label>
+    <div class="field pw"><input id="pfC" type="text" value="${esc(p ? p.clave : claveAzar())}" autocomplete="off"><button type="button" class="iconbtn eye" id="pfGen" title="Generar otra">🎲</button></div>
+    <p class="lhint" style="margin-top:-8px!important">${REQ}</p>
+    ${nuevo ? `<label>Licencia</label>${tipoSeg('pfTipo')}<div class="row2" id="pfPrecios"><div><label for="pfP">Precio al mes (€)</label><div class="field"><input id="pfP" inputmode="decimal" placeholder="Ej: 9,90"></div></div><div><label for="pfD">Descuento (€) <span style="text-transform:none;letter-spacing:0;font-weight:500">opcional</span></label><div class="field"><input id="pfD" inputmode="decimal" placeholder="0"></div></div></div>
+    <p class="lhint" id="pfHint" style="margin-top:-6px!important">Empieza con 15 días de prueba gratis. Si pones descuento, el cliente verá el precio tachado y lo que paga.</p>
+    <label class="chk2"><input type="checkbox" id="pfAv" checked> Enviarle un correo con sus datos de acceso</label>` : ''}
+    <div class="foot"><button class="btn" data-close>Cancelar</button><button class="btn primary" id="pfOk">${nuevo ? 'Crear subpanel' : 'Guardar'}</button></div>`);
+  $('#pfGen').onclick = () => { $('#pfC').value = claveAzar(); };
+  if (nuevo) bindSeg('pfTipo', v => { $('#pfPrecios').hidden = v === 'vitalicia'; $('#pfHint').textContent = v === 'vitalicia' ? 'Licencia vitalicia: sin pagos. Puedes pasarla a mensual cuando quieras.' : 'Empieza con 15 días de prueba gratis. Si pones descuento, el cliente verá el precio tachado y lo que paga.'; });
+  $('#pfOk').onclick = async () => {
+    const b = $('#pfOk'); b.disabled = true;
+    const d = { nombre: $('#pfN').value.trim(), email: $('#pfM').value.trim(), telefono: $('#pfT').value.trim(), clave: $('#pfC').value.trim() };
+    try{
+      if (!nuevo){ await api('panEditar', Object.assign({ id: p.id }, d)); closeM(); toast('Subpanel guardado'); ajPaneles(); return; }
+      const tipo = segVal('pfTipo'), precio = (($('#pfP') || {}).value || '').replace(',', '.').trim(), descuento = (($('#pfD') || {}).value || '').replace(',', '.').trim();
+      if (tipo === 'mensual' && !(Number(precio) > 0)) throw new Error('Pon el precio al mes');
+      if (descuento && Number(descuento) >= Number(precio)) throw new Error('El descuento tiene que ser menor que el precio');
+      b.textContent = 'Creando…';
+      const r = await api('panCrear', Object.assign(d, { tipo, precio, descuento, avisar: $('#pfAv').checked }));
+      if (VINC){ b.textContent = 'Creando la licencia…'; try{ await licCrear(r.item.id, tipo, precio, descuento); toast('🏢 Subpanel y licencia creados'); }catch(e){ toast('Subpanel creado, pero la licencia no: ' + e.message, 'err'); } }
+      else toast('Subpanel creado. Vincula la app con Licencias para crear su licencia', 'err');
+      closeM(); ajPaneles();
+    }catch(e){ toast(e.message, 'err'); b.disabled = false; b.textContent = nuevo ? 'Crear subpanel' : 'Guardar'; }
+  };
+}
+function licForm(p){
+  if (!VINC) return toast('Primero vincula la app con tu programa de Licencias', 'err');
+  gen(`<h2>Licencia de ${esc(p.nombre)}</h2>
+    <p class="sub">${p.licencia ? 'Código ' + esc(p.licencia) + '. Puedes cambiar el precio o pasarla de mensual a vitalicia (o al revés) cuando quieras.' : 'Este subpanel aún no tiene licencia. Se creará con 15 días de prueba gratis.'}</p>
+    ${tipoSeg('lfTipo', p.tipo)}
+    <div class="row2" id="lfPrecios"><div><label for="lfP">Precio al mes (€)</label><div class="field"><input id="lfP" inputmode="decimal" value="${esc(String(p.precio || '').replace('.', ','))}"></div></div><div><label for="lfD">Descuento (€)</label><div class="field"><input id="lfD" inputmode="decimal" value="${esc(String(p.descuento || '').replace('.', ','))}" placeholder="0"></div></div></div>
+    <div class="foot"><button class="btn" data-close>Cancelar</button><button class="btn primary" id="lfOk">${p.licencia ? 'Guardar licencia' : 'Crear licencia'}</button></div>`);
+  bindSeg('lfTipo', v => { $('#lfPrecios').hidden = v === 'vitalicia'; });
+  $('#lfOk').onclick = async () => {
+    const b = $('#lfOk'), tipo = segVal('lfTipo'), precio = $('#lfP').value.replace(',', '.').trim(), descuento = $('#lfD').value.replace(',', '.').trim();
+    if (tipo === 'mensual' && !(Number(precio) > 0)) return toast('Pon el precio al mes', 'err');
+    if (descuento && Number(descuento) >= Number(precio)) return toast('El descuento tiene que ser menor que el precio', 'err');
+    b.disabled = true; b.textContent = 'Guardando…';
+    try{ await licCrear(p.id, tipo, precio, descuento); closeM(); toast('🛡️ Licencia guardada en tu programa de Licencias'); ajPaneles(); }
+    catch(e){ toast(e.message, 'err'); b.disabled = false; b.textContent = 'Guardar licencia'; }
+  };
+}
+/* crea o cambia la licencia: el servidor firma la orden, el navegador la lleva a Licencias y trae la respuesta firmada */
+async function licCrear(id, tipo, precio, descuento){
+  const o = await api('panLicPide', { id, tipo, precio, descuento });
+  let r; try{ r = await licApi({ op: 'crear', body: o.body, firma: o.firma }); }catch(e){ throw new Error('El programa de Licencias no responde'); }
+  if (!r || !r.ok) throw new Error(r && r.error === 'SIN_VINCULO' ? 'La app no está vinculada con Licencias' : (r && r.error) || 'El programa de Licencias no responde');
+  await api('panLicPon', { id, tipo, precio, descuento, res: { codigo: r.codigo, ts: r.ts, firma: r.firma } });
+}
+async function vincular(){
+  const b = $('#pVinc'); if (b){ b.disabled = true; b.textContent = 'Vinculando…'; }
+  try{
+    const k = await api('licVincula');
+    const r = await licApi({ op: 'vincular', clave: k.clave });
+    if (!r || !r.ok) throw new Error(r && r.error === 'VINCULO_CERRADO' ? 'El programa de Licencias no tiene el vínculo abierto. Abre el vínculo en su script (función abrirVinculo) y vuelve a pulsar antes de 15 minutos.' : 'Vínculo rechazado: ' + ((r && r.error) || 'sin respuesta'));
+    await api('licVincula', { hecho: true });
+    toast('🔗 App vinculada con Licencias'); ajPaneles();
+  }catch(e){ toast(e.message, 'err'); if (b){ b.disabled = false; b.textContent = 'Vincular con Licencias'; } }
+}
 
 /* ---------- Modal tarea ---------- */
 let editing = null, emoSel = '📄';
@@ -1135,7 +1523,7 @@ function openTask(t){
   const {y, q} = triParts(S.tri);
   $('#mtSub').textContent = t ? 'Cambia lo que necesites' : `Algo que reunir para el ${QN[q-1]} trimestre ${y}`;
   $('#tTit').value = t ? t.titulo : ''; $('#tNot').value = t ? t.notas : '';
-  $('#emos').innerHTML = EMOS.map(e => `<button type="button" data-v="${esc(e)}" class="${e === emoSel ? 'on' : ''}">${icoHTML(e)}</button>`).join('');
+  $('#emos').innerHTML = EMOS.filter(e => !S.panel || !MARCAS.includes(e)).map(e => `<button type="button" data-v="${esc(e)}" class="${e === emoSel ? 'on' : ''}">${icoHTML(e)}</button>`).join('');
   openM('#mTask');
   if (matchMedia('(hover:hover)').matches) setTimeout(() => $('#tTit').focus(), 250);
 }
@@ -1196,10 +1584,10 @@ $('#qs').addEventListener('click', e => { const b = e.target.closest('.q'); if (
 $('#yPrev').onclick = () => { S.year--; render(); };
 $('#yNext').onclick = () => { S.year++; render(); };
 $('#bRefresh').onclick = e => { e.currentTarget.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(360deg)' }], { duration: 600 }); loadTri(S.tri, true).then(() => toast('Actualizado')); };
-$('#bOut').onclick = () => confirmar('¿Cerrar sesión?', 'Tendrás que volver a poner la clave en este dispositivo.', () => logout(), 'Salir');
+$('#bOut').onclick = () => confirmar('¿Cerrar sesión?', 'Tendrás que volver a entrar en este dispositivo.', () => salirSesion(), 'Salir');
 addEventListener('resize', movePill);
 if (document.fonts) document.fonts.ready.then(movePill);
-document.addEventListener('visibilitychange', () => { if (!document.hidden && S.pass && !$('#app').hidden) loadTri(S.tri, true); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S.token && !$('#app').hidden) loadTri(S.tri, true); });
 addEventListener('online', () => setSync('ok')); addEventListener('offline', () => setSync('off'));
 
 /* ======================== EFECTOS ======================== */
@@ -1272,8 +1660,11 @@ $('#bIos').onclick = () => openM('#mIos');
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 
 /* ======================== INICIO ======================== */
-if (S.pass) showApp(); else { $('#login').hidden = false; setTimeout(() => $('#lpass').focus(), 300); }
-if (isIOS && !isStandalone && !LS.get('tri_ios_tip', false)){ LS.set('tri_ios_tip', true); setTimeout(() => S.pass && openM('#mIos'), 1800); }
+LS.del('tri_pass');
+const parLlave = (location.search.match(/[?&]llave=([0-9a-f]{24})/) || [])[1];
+if (parLlave){ history.replaceState(null, '', location.pathname); $('#login').hidden = false; setTimeout(() => llaveModal(parLlave), 300); }
+else if (S.token) showApp(); else { $('#login').hidden = false; setTimeout(() => $('#lmail').focus(), 300); }
+if (isIOS && !isStandalone && !LS.get('tri_ios_tip', false)){ LS.set('tri_ios_tip', true); setTimeout(() => S.token && openM('#mIos'), 1800); }
 </script>
 </body>
 </html>
