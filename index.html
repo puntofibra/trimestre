@@ -745,6 +745,13 @@ async function licFlujo(j){
 const eur = n => { n = Math.round(Number(n || 0) * 100) / 100; return (n % 1 ? n.toFixed(2).replace('.', ',') : String(n)) + ' €'; };
 const fEs = f => String(f || '').slice(0, 10).split('-').reverse().join('/');
 function waSoporte(txt){ const n = String(SOPORTE).replace(/\D/g, ''); return 'https://wa.me/' + (n.length === 9 ? '34' + n : n) + '?text=' + encodeURIComponent(txt); }
+/** Cuenta atrás de 90 días desde el vencimiento de la licencia. */
+function cuentaAtras(vence){
+  const f = new Date(vence); if (isNaN(f)) return '';
+  const lim = new Date(f.getTime() + 90 * 86400000);
+  const dias = Math.max(0, Math.ceil((lim - Date.now()) / 86400000));
+  return `<div class="kbox" style="border-color:#f59e0b;margin:12px 0"><p class="kt" style="margin:0 0 6px"><b>⏳ Te quedan ${dias} día${dias === 1 ? '' : 's'} para renovar</b></p><p class="kt" style="margin:0">Tu panel y toda su información se conservarán hasta el <b>${fEs(lim.toISOString())}</b>. Si no renuevas antes de esa fecha, el acceso y todos tus datos se borrarán de forma definitiva y no podrán recuperarse.</p></div>`;
+}
 function licPantalla(L, cerrable){
   const v = $('#licov'); if (v) v.remove();
   const est = L.estado;
@@ -757,6 +764,7 @@ function licPantalla(L, cerrable){
   const pagos = (L.pagos || []).filter(x => x.url);
   const d = document.createElement('div'); d.id = 'licov';
   d.innerHTML = `<div class="lc"><div class="li">${est === 'vencida' || est === 'bloqueada' || est === 'inexistente' ? '🔒' : '🛡️'}</div><h2>${tit}</h2><p>${esc(txt)}</p>
+    ${est === 'vencida' && L.vence ? cuentaAtras(L.vence) : ''}
     ${pagos.length && est !== 'inexistente' && est !== 'bloqueada' ? pagos.map((x, i) => `<a class="btn ${i ? '' : 'primary'}" href="${esc(x.url)}" target="_blank" rel="noopener">Pagar ${x.meses === 1 ? '1 mes' : x.meses + ' meses'} · ${eur(x.importe)}</a>`).join('') + `<p style="font-size:12.5px;margin:12px 0 0">Al pagar, escribe en el <b>motivo del pago</b> este código y tu licencia se renovará sola en unos minutos:<br><span class="cod" id="licCod">${esc(L.codigo)} · Copiar</span></p>` : ''}
     <a class="btn" href="${waSoporte('Hola, te escribo por la licencia de mi panel de Trimestres IVA' + (L.codigo ? ' (' + L.codigo + ')' : '') + '.')}" target="_blank" rel="noopener">💬 Hablar con soporte</a>
     ${cerrable ? '<button class="btn ghost" id="licX">Cerrar</button>' : '<button class="btn ghost" id="licRe">Ya he pagado · comprobar de nuevo</button><button class="lnk" id="licOut">Cerrar sesión</button>'}</div>`;
@@ -1455,18 +1463,21 @@ async function ajPaneles(){
   el.innerHTML = `<h3>🏢 Subpaneles</h3>
     <p class="hint">Paneles para tus clientes, con licencia mensual en tu programa de Licencias. Cada cliente solo ve lo suyo, no puede abrir carpetas de Drive y usa los iconos genéricos. Empiezan con 15 días de prueba.</p>
     ${VINC ? '' : '<div class="kbox"><p class="kt">⚠️ Esta app aún no está vinculada con tu programa de Licencias. Sin el vínculo puedes crear subpaneles, pero no sus licencias.</p><button type="button" class="btn" id="pVinc" style="width:100%;justify-content:center">Vincular con Licencias</button></div>'}
-    ${PANS.length ? PANS.map(p => `<div class="pcard${p.estado === 'suspendido' ? ' susp' : ''}"><div class="pi">${esc((p.nombre || '?').charAt(0).toUpperCase())}</div><div class="pt"><b>${esc(p.nombre)}${chip(p)}${p.estado === 'suspendido' ? '<span class="lchip mal">SUSPENDIDO</span>' : ''}</b>
+    <button type="button" class="btn" id="pVer" style="width:100%;justify-content:center;margin-bottom:8px">👁 Ver subpaneles registrados (${PANS.length})</button>
+    <div id="pLista" hidden>${PANS.length ? PANS.map(p => `<div class="pcard${p.estado === 'suspendido' ? ' susp' : ''}"><div class="pi">${esc((p.nombre || '?').charAt(0).toUpperCase())}</div><div class="pt"><b>${esc(p.nombre)}${chip(p)}${p.estado === 'suspendido' ? '<span class="lchip mal">SUSPENDIDO</span>' : ''}</b>
       <small>${esc(p.email)}${p.telefono ? ' · ' + esc(p.telefono) : ''}</small>
       <small>${p.licencia ? 'Licencia ' + esc(p.licencia) + (p.tipo !== 'vitalicia' && p.precio ? ' · ' + eur(Number(p.precio) || 0) + '/mes' : '') + (p.vence ? ' · vence ' + fEs(p.vence) : '') : 'Licencia sin crear'} · ${p.tareas} tareas · ${p.docs} docs${p.gestor ? ' · gestor ✓' : ''}</small>
-      <div class="pa"><button type="button" class="btn primary" data-pa="entrar" data-id="${esc(p.id)}">Entrar</button><button type="button" class="btn" data-pa="editar" data-id="${esc(p.id)}">Editar</button><button type="button" class="btn" data-pa="lic" data-id="${esc(p.id)}">Licencia</button><button type="button" class="btn ghost" data-pa="estado" data-id="${esc(p.id)}">${p.estado === 'suspendido' ? 'Reactivar' : 'Suspender'}</button></div></div></div>`).join('') : '<div class="kbox"><p class="kt" style="margin:0">Todavía no tienes subpaneles.</p></div>'}
+      <div class="pa"><button type="button" class="btn primary" data-pa="entrar" data-id="${esc(p.id)}">Entrar</button><button type="button" class="btn" data-pa="editar" data-id="${esc(p.id)}">Editar</button><button type="button" class="btn" data-pa="lic" data-id="${esc(p.id)}">Licencia</button><button type="button" class="btn danger" data-pa="borrar" data-id="${esc(p.id)}">Eliminar</button><button type="button" class="btn ghost" data-pa="estado" data-id="${esc(p.id)}">${p.estado === 'suspendido' ? 'Reactivar' : 'Suspender'}</button></div></div></div>`).join('') : '<div class="kbox"><p class="kt" style="margin:0">Todavía no tienes subpaneles.</p></div>'}</div>
     <button type="button" class="btn primary" id="pNuevo" style="width:100%;padding:13px;justify-content:center;margin-top:4px">＋ Nuevo subpanel</button>`;
   $('#pNuevo').onclick = () => panForm();
+  $('#pVer').onclick = () => { const l = $('#pLista'); l.hidden = !l.hidden; };
   const v = $('#pVinc'); if (v) v.onclick = vincular;
   el.querySelectorAll('[data-pa]').forEach(b => b.onclick = () => {
     const p = PANS.find(x => x.id === b.dataset.id); if (!p) return;
     if (b.dataset.pa === 'entrar') verComo(p.id);
     if (b.dataset.pa === 'editar') panForm(p);
     if (b.dataset.pa === 'lic') licForm(p);
+    if (b.dataset.pa === 'borrar') confirmar('¿Eliminar ' + p.nombre + ' para siempre?', 'Se borrarán el subpanel, el acceso de su cliente y de su gestor, sus ' + p.tareas + ' tareas, sus ' + p.docs + ' documentos de Drive y su registro de accesos. No se puede deshacer. La licencia seguirá en tu programa de Licencias: cancélala allí si ya no la necesitas.', async () => { try{ await api('panBorra', { id: p.id }); toast('Subpanel eliminado'); ajPaneles(); }catch(e){ toast(e.message, 'err'); } }, 'Eliminar para siempre');
     if (b.dataset.pa === 'estado') { const sus = p.estado !== 'suspendido'; confirmar(sus ? '¿Suspender ' + p.nombre + '?' : '¿Reactivar ' + p.nombre + '?', sus ? 'Ni el cliente ni su gestor podrán entrar hasta que lo reactives. Sus documentos no se borran.' : 'El cliente y su gestor podrán volver a entrar.', async () => { try{ await api('panEstado', { id: p.id, estado: sus ? 'suspendido' : 'activo' }); toast(sus ? 'Subpanel suspendido' : 'Subpanel reactivado'); ajPaneles(); }catch(e){ toast(e.message, 'err'); } }, sus ? 'Suspender' : 'Reactivar'); }
   });
 }

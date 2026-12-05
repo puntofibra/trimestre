@@ -15,7 +15,7 @@ const SHEET_ID = '1lQwinJ1teQQx1Hf3VveZiaagdeJ40w-q9TiP1nXdViE';
 const H_TAREAS = ['id', 'trimestre', 'titulo', 'notas', 'icono', 'hecho', 'fechaHecho', 'orden', 'creado', 'gestor', 'fechaGestor', 'panel'];
 const H_ARCH = ['id', 'tareaId', 'trimestre', 'nombre', 'fileId', 'url', 'mime', 'size', 'fecha', 'panel'];
 const H_ACC = ['fecha', 'quien', 'accion', 'detalle', 'dispositivo', 'panel'];
-const H_PAN = ['id', 'nombre', 'email', 'telefono', 'clave', 'emailGestor', 'claveGestor', 'licencia', 'tipo', 'precio', 'descuento', 'estado', 'creado'];
+const H_PAN = ['id', 'nombre', 'email', 'telefono', 'clave', 'emailGestor', 'claveGestor', 'licencia', 'tipo', 'precio', 'descuento', 'estado', 'creado', 'vence', 'licEst'];
 const H_SES = ['hash', 'rol', 'panel', 'expira', 'creado'];
 const APP_URL = 'https://puntofibra.github.io/trimestre/';
 const AJ_GESTOR_MAIL = 'Correo del gestor', AJ_MAIL = 'Mi correo';
@@ -70,7 +70,7 @@ function doPost(e) {
 }
 
 const GESTOR_PUEDE = ['yo', 'salir', 'datos', 'subir', 'gestor', 'descargar', 'licEstado'];
-const SOLO_PRINCIPAL = ['carpeta', 'panLista', 'panCrear', 'panEditar', 'panEstado', 'panLicPide', 'panLicPon', 'licVincula', 'totpEstado', 'totpEmpezar', 'totpConfirmar', 'totpQuitar', 'llaves', 'llaveBorrar', 'llaveAnadir'];
+const SOLO_PRINCIPAL = ['carpeta', 'panLista', 'panCrear', 'panEditar', 'panEstado', 'panBorra', 'panLicPide', 'panLicPon', 'licVincula', 'totpEstado', 'totpEmpezar', 'totpConfirmar', 'totpQuitar', 'llaves', 'llaveBorrar', 'llaveAnadir'];
 const PUBLICAS = { login: login_, olvido: olvido_, reset: reset_, llaveNfc: llaveNfc_, llavePar: llavePar_, llaveParLeer: llaveParLeer_, llaveEstado: llaveEstado_ };
 
 const ACCIONES = {
@@ -93,6 +93,7 @@ const ACCIONES = {
   panCrear: panCrear_,
   panEditar: panEditar_,
   panEstado: panEstado_,
+  panBorra: panBorra_,
   panLicPide: panLicPide_,
   panLicPon: panLicPon_,
   licVincula: licVincula_,
@@ -680,7 +681,7 @@ function panPub_(p) {
   const docs = filas_('Archivos', H_ARCH).filter(a => String(a.panel || '') === String(p.id)).length;
   return { id: String(p.id), nombre: p.nombre, email: p.email || '', telefono: String(p.telefono || ''), clave: String(p.clave || ''), gestor: p.emailGestor || '',
            licencia: String(p.licencia || ''), tipo: p.tipo || '', precio: String(p.precio || ''), descuento: String(p.descuento || ''), estado: p.estado || 'activo',
-           creado: p.creado instanceof Date ? p.creado.toISOString() : String(p.creado || ''), licEstado: o.estado || '', vence: o.vence || '', tareas: tareas, docs: docs };
+           creado: p.creado instanceof Date ? p.creado.toISOString() : String(p.creado || ''), licEstado: o.estado || p.licEst || '', vence: o.vence || p.vence || '', tareas: tareas, docs: docs };
 }
 function panLista_() { return { ok: true, paneles: paneles_().map(panPub_), vinculada: !!licKey_() }; }
 function panCrear_(r) {
@@ -738,6 +739,8 @@ function licEstado_(r) {
   if (Number(e.exp) < Date.now()) throw new Error('Estado de licencia caducado');
   const mal = !!LIC_MAL[e.estado];
   CacheService.getScriptCache().put('lic_' + e.codigo, JSON.stringify({ exp: mal ? Date.now() + 60000 : Number(e.exp), mal: mal, estado: e.estado, vence: e.vence || '', tipo: e.tipo || '' }), mal ? 60 : 21600);
+  const pp = paneles_().find(p => String(p.licencia || '') === String(e.codigo));
+  if (pp) { pp.vence = String(e.vence || ''); pp.licEst = String(e.estado || ''); guardaPanel_(pp); }
   return { ok: true, mal: mal };
 }
 function licInfo_(p) {
@@ -776,6 +779,50 @@ function panLicPon_(r) {
   CacheService.getScriptCache().remove('lic_' + p.licencia);
   log_(r, 'Subpaneles', (nueva ? 'Creó la licencia ' : 'Cambió la licencia ') + p.licencia + ' de ' + p.nombre);
   return { ok: true, item: panPub_(p) };
+}
+
+/** Eliminación definitiva de un subpanel: sus filas, sesiones, carpeta de Drive y registro. La confirma el navegador. */
+function panBorra_(r) {
+  const p = panel_(r.id); if (!p) throw new Error('Subpanel no encontrado');
+  const nombre = p.nombre;
+  borraPanel_(p);
+  log_(r, 'Subpaneles', 'Eliminó el subpanel ' + nombre + ' y todos sus datos');
+  return { ok: true };
+}
+function borraPanel_(p) {
+  const id = String(p.id);
+  borraFilasPanel_('Tareas', H_TAREAS, id);
+  borraFilasPanel_('Archivos', H_ARCH, id);
+  borraFilasPanel_('Accesos', H_ACC, id);
+  borraSesionesDe_('admin', id, '');
+  borraSesionesDe_('gestor', id, '');
+  try {
+    const raiz = DriveApp.getFileById(SHEET_ID).getParents().next(), sub = raiz.getFoldersByName('Subpaneles');
+    if (sub.hasNext()) {
+      const it = sub.next().getFoldersByName(String(p.nombre).replace(/[\\/:*?"<>|]/g, '_') + ' (' + id + ')');
+      if (it.hasNext()) it.next().setTrashed(true);
+    }
+  } catch (e) {}
+  borraFilasPanel_('Subpaneles', H_PAN, id, 'id');
+  if (p.licencia) CacheService.getScriptCache().remove('lic_' + p.licencia);
+}
+function borraFilasPanel_(nombre, cab, id, col) {
+  const sh = hoja_(nombre, cab), d = sh.getDataRange().getValues(), c = cab.indexOf(col || 'panel');
+  for (let i = d.length - 1; i >= 1; i--) if (String(d[i][c] || '') === String(id)) sh.deleteRow(i + 1);
+}
+/** Lo ejecuta un disparador diario: borra los subpaneles cuya licencia lleva 90 días vencida sin renovar. */
+function limpiaSubpaneles_() {
+  const hoy = Date.now();
+  paneles_().forEach(p => {
+    if (!p.licencia || p.tipo === 'vitalicia' || !p.vence) return;
+    const v = new Date(p.vence).getTime();
+    if (!isNaN(v) && hoy - v >= 90 * 86400000) borraPanel_(p);
+  });
+}
+/** Ejecutar una vez a mano desde el editor: programa la limpieza diaria. */
+function instalaLimpieza() {
+  ScriptApp.getProjectTriggers().forEach(t => { if (t.getHandlerFunction() === 'limpiaSubpaneles_') ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('limpiaSubpaneles_').timeBased().everyDays(1).atHour(3).create();
 }
 
 /* ---------- Utilidades ---------- */
