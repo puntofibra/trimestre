@@ -4,7 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Trimestres IVA · FuturMovil</title>
-<meta name="description" content="Control de documentación de los trimestres de IVA">
+<meta name="description" content="Toda la documentación de tus trimestres de IVA en orden y lista para tu gestor: facturas, nóminas y justificantes.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Trimestres IVA">
+<meta property="og:description" content="Toda la documentación de tus trimestres en orden y lista para tu gestor: facturas, nóminas y justificantes.">
+<meta property="og:url" content="https://puntofibra.github.io/trimestre/">
+<meta property="og:image" content="https://puntofibra.github.io/trimestre/compartir.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#07070f">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png?v=2" type="image/png">
@@ -173,6 +181,9 @@ body.gestor .file .fn a{cursor:pointer}
 .ri .tx b{font-weight:700}
 .ri .tx small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ri .tm{flex:none;color:var(--muted);font-size:11.5px;text-align:right}
+.lacts{display:flex;gap:10px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.lacts .btn{flex:1;justify-content:center;padding:11px 10px!important;font-size:13.5px}
+.lacts .btn[hidden]{display:none}
 .lnk{background:none;border:0;color:var(--muted);font-size:13px;margin-top:14px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .lnk:hover{color:var(--text)}
 .lhint{color:var(--muted);font-size:12px;margin:-6px 0 14px!important;text-align:left}
@@ -447,6 +458,10 @@ body.cliente .file .fn a{cursor:pointer}
     <button class="btn primary" type="submit" id="lbtn">Entrar</button>
     <button type="button" class="lnk" id="lolv">¿Olvidaste tu contraseña?</button>
     <div class="err" id="lerr"></div>
+    <div class="lacts">
+      <button type="button" class="btn" id="lInst"><svg class="ico"><use href="#i-down"/></svg>Instalar app</button>
+      <button type="button" class="btn" id="lShare"><svg class="ico"><use href="#i-share"/></svg>Compartir</button>
+    </div>
   </form>
   <form class="lcard glass" id="lrec" hidden autocomplete="on">
     <img class="logo" src="icon-512.png?v=2" alt="">
@@ -507,6 +522,7 @@ body.cliente .file .fn a{cursor:pointer}
       <button class="btn sm" id="bCopy"><svg class="ico"><use href="#i-copy"/></svg>Traer del trimestre anterior</button>
       <button class="btn sm" id="bInstall" hidden><svg class="ico"><use href="#i-down"/></svg>Instalar app</button>
       <button class="btn sm" id="bIos" hidden><svg class="ico"><use href="#i-phone"/></svg>Instalar en iPhone</button>
+      <button class="btn sm" id="bShare"><svg class="ico"><use href="#i-share"/></svg>Compartir app</button>
       <button class="btn sm" id="bAjustes"><svg class="ico"><use href="#i-gear"/></svg>Ajustes</button>
       <button class="btn sm ghost" id="bOut"><svg class="ico"><use href="#i-out"/></svg>Salir</button>
     </div>
@@ -1654,9 +1670,29 @@ const isStandalone = matchMedia('(display-mode: standalone)').matches || navigat
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; $('#bInstall').hidden = false; });
 $('#bInstall').onclick = async () => { if (!deferred) return; deferred.prompt(); const r = await deferred.userChoice; if (r.outcome === 'accepted') $('#bInstall').hidden = true; deferred = null; };
-addEventListener('appinstalled', () => { $('#bInstall').hidden = true; toast('App instalada 🎉'); });
+addEventListener('appinstalled', () => { $('#bInstall').hidden = true; $('#lInst').hidden = true; toast('App instalada 🎉'); });
 if (isIOS && !isStandalone) $('#bIos').hidden = false;
 $('#bIos').onclick = () => openM('#mIos');
+/* Instalar y compartir (también en la pantalla de entrada) */
+if (isStandalone) $('#lInst').hidden = true;
+$('#lInst').onclick = async () => {
+  if (deferred){ deferred.prompt(); const r = await deferred.userChoice; if (r.outcome === 'accepted') $('#lInst').hidden = true; deferred = null; return; }
+  if (isIOS) return openM('#mIos');
+  gen(`<h2>Instalar la app</h2><p class="sub">Abre el menú del navegador <b>⋮</b> y pulsa <b>Instalar aplicación</b> o <b>Añadir a pantalla de inicio</b>. Se abrirá como una app, a pantalla completa.</p><button class="btn primary" data-close style="width:100%;padding:14px;justify-content:center">Entendido</button>`);
+};
+async function compartirApp(){
+  // solo texto + enlace: así WhatsApp muestra la tarjeta con la imagen y al pulsarla se abre la app
+  const url = 'https://puntofibra.github.io/trimestre/', texto = 'Organiza la documentación de tus trimestres de IVA y compártela con tu gestor 📂✅';
+  if (navigator.share){ try{ await navigator.share({ title: 'Trimestres IVA', text: texto, url }); return; }catch(e){ if (e.name === 'AbortError') return; } }
+  gen(`<h2>Compartir la app</h2><p class="sub">Elige cómo quieres enviarla:</p><div style="display:grid;gap:10px">
+    <a class="btn primary" style="padding:14px;justify-content:center" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(texto + ' ' + url)}">💬 WhatsApp</a>
+    <a class="btn" style="padding:14px;justify-content:center" href="mailto:?subject=${encodeURIComponent('Trimestres IVA')}&body=${encodeURIComponent(texto + '\n' + url)}">✉️ Correo</a>
+    <button class="btn" id="shCopy" style="padding:14px;justify-content:center">🔗 Copiar enlace</button>
+    <button class="btn ghost" data-close style="justify-content:center">Cerrar</button></div>`);
+  $('#shCopy').onclick = () => navigator.clipboard.writeText(url).then(() => toast('Enlace copiado'));
+}
+$('#lShare').onclick = compartirApp;
+$('#bShare').onclick = compartirApp;
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 
 /* ======================== INICIO ======================== */
