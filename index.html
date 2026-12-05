@@ -1471,6 +1471,7 @@ async function ajPaneles(){
     <button type="button" class="btn primary" id="pNuevo" style="width:100%;padding:13px;justify-content:center;margin-top:4px">＋ Nuevo subpanel</button>`;
   $('#pNuevo').onclick = () => panForm();
   $('#pVer').onclick = () => { const l = $('#pLista'); l.hidden = !l.hidden; };
+  revisaCaducados();
   const v = $('#pVinc'); if (v) v.onclick = vincular;
   el.querySelectorAll('[data-pa]').forEach(b => b.onclick = () => {
     const p = PANS.find(x => x.id === b.dataset.id); if (!p) return;
@@ -1480,6 +1481,20 @@ async function ajPaneles(){
     if (b.dataset.pa === 'borrar') confirmar('¿Eliminar ' + p.nombre + ' para siempre?', 'Se borrarán el subpanel, el acceso de su cliente y de su gestor, sus ' + p.tareas + ' tareas, sus ' + p.docs + ' documentos de Drive y su registro de accesos. No se puede deshacer. La licencia seguirá en tu programa de Licencias: cancélala allí si ya no la necesitas.', async () => { try{ await api('panBorra', { id: p.id }); toast('Subpanel eliminado'); ajPaneles(); }catch(e){ toast(e.message, 'err'); } }, 'Eliminar para siempre');
     if (b.dataset.pa === 'estado') { const sus = p.estado !== 'suspendido'; confirmar(sus ? '¿Suspender ' + p.nombre + '?' : '¿Reactivar ' + p.nombre + '?', sus ? 'Ni el cliente ni su gestor podrán entrar hasta que lo reactives. Sus documentos no se borran.' : 'El cliente y su gestor podrán volver a entrar.', async () => { try{ await api('panEstado', { id: p.id, estado: sus ? 'suspendido' : 'activo' }); toast(sus ? 'Subpanel suspendido' : 'Subpanel reactivado'); ajPaneles(); }catch(e){ toast(e.message, 'err'); } }, sus ? 'Suspender' : 'Reactivar'); }
   });
+}
+/** Consulta en el programa de Licencias los subpaneles con vencimiento de 90 días o más y ofrece eliminarlos. */
+async function revisaCaducados(){
+  const cand = (PANS || []).filter(p => p.licencia && p.tipo !== 'vitalicia' && p.vence && Date.now() - new Date(p.vence) >= 90 * 86400000);
+  for (const p of cand){
+    let e; try{ e = await licEstadoDe(p.licencia); }catch(x){ continue; }
+    const r = await api0('licEstado', { est: { codigo: e.codigo, estado: e.estado, vence: e.vence, tipo: e.tipo, exp: e.exp, firma: e.firma } });
+    if (!r.ok) continue;
+    const dias = Math.floor((Date.now() - new Date(e.vence)) / 86400000);
+    if (e.estado === 'vencida' && dias >= 90){
+      confirmar('¿Eliminar ' + p.nombre + ' para siempre?', 'El programa de Licencias confirma que la licencia de ' + p.nombre + ' (' + e.codigo + ') venció el ' + fEs(e.vence) + ' y lleva ' + dias + ' días sin renovar. Al eliminar se borrarán el subpanel, sus accesos, sus ' + p.tareas + ' tareas y sus ' + p.docs + ' documentos de Drive. No se puede deshacer.', async () => { try{ await api('panBorra', { id: p.id, auto: true }); toast('Subpanel eliminado'); ajPaneles(); }catch(x){ toast(x.message, 'err'); } }, 'Eliminar para siempre');
+      return;
+    }
+  }
 }
 function claveAzar(){ const a = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ', n = '23456789'; let s = ''; for (let i = 0; i < 7; i++) s += a.charAt(Math.floor(Math.random() * a.length)); for (let i = 0; i < 3; i++) s += n.charAt(Math.floor(Math.random() * n.length)); return s; }
 function tipoSeg(id, val){ return `<div class="seg2" id="${id}"><button type="button" data-v="mensual" class="${val !== 'vitalicia' ? 'on' : ''}">Mensual</button><button type="button" data-v="vitalicia" class="${val === 'vitalicia' ? 'on' : ''}">Vitalicia</button></div>`; }

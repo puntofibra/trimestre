@@ -784,6 +784,8 @@ function panLicPon_(r) {
 /** Eliminación definitiva de un subpanel: sus filas, sesiones, carpeta de Drive y registro. La confirma el navegador. */
 function panBorra_(r) {
   const p = panel_(r.id); if (!p) throw new Error('Subpanel no encontrado');
+  // Con r.auto, el navegador ya ha consultado Licencias y ha dejado el vencimiento al día: exige 90 días.
+  if (r.auto && !(p.vence && Date.now() - new Date(p.vence).getTime() >= 90 * 86400000)) throw new Error('La licencia todavía no lleva 90 días vencida');
   const nombre = p.nombre;
   borraPanel_(p);
   log_(r, 'Subpaneles', 'Eliminó el subpanel ' + nombre + ' y todos sus datos');
@@ -810,14 +812,15 @@ function borraFilasPanel_(nombre, cab, id, col) {
   const sh = hoja_(nombre, cab), d = sh.getDataRange().getValues(), c = cab.indexOf(col || 'panel');
   for (let i = d.length - 1; i >= 1; i--) if (String(d[i][c] || '') === String(id)) sh.deleteRow(i + 1);
 }
-/** Lo ejecuta un disparador diario: borra los subpaneles cuya licencia lleva 90 días vencida sin renovar. */
+/** Disparador diario: NO borra. Avisa por correo de los subpaneles con 90 días de licencia vencida;
+ *  el borrado lo confirma el navegador consultando la app de Licencias. */
 function limpiaSubpaneles_() {
   const hoy = Date.now();
-  paneles_().forEach(p => {
-    if (!p.licencia || p.tipo === 'vitalicia' || !p.vence) return;
-    const v = new Date(p.vence).getTime();
-    if (!isNaN(v) && hoy - v >= 90 * 86400000) borraPanel_(p);
-  });
+  const lista = paneles_().filter(p => p.licencia && p.tipo !== 'vitalicia' && p.vence && hoy - new Date(p.vence).getTime() >= 90 * 86400000);
+  if (!lista.length) return;
+  const nombres = lista.map(p => '<li>' + String(p.nombre).replace(/[<>&]/g, '') + ' (' + p.licencia + ')</li>').join('');
+  correo_(Session.getEffectiveUser().getEmail(), 'Subpaneles pendientes de revisar',
+    'Estos subpaneles llevan 90 días o más con la licencia vencida:<ul>' + nombres + '</ul>Entra en <b>Ajustes</b> para comprobarlo con el programa de Licencias y eliminarlos si procede.');
 }
 /** Ejecutar una vez a mano desde el editor: programa la limpieza diaria. */
 function instalaLimpieza() {
