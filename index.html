@@ -134,9 +134,26 @@ a{color:inherit}
 
 .sidebtns{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;animation:rise .7s .15s var(--ease) both;padding-bottom:2px}
 .sidebtns::-webkit-scrollbar{display:none}
-#bJust{position:relative}
-#bJust.has{border-color:rgba(52,211,153,.45);color:#a7f3d0}
-#bJust.has .ico{color:#34d399}
+#bJust,#bNom{position:relative}
+#bJust.has,#bNom.has{border-color:rgba(52,211,153,.45);color:#a7f3d0}
+#bJust.has .ico,#bNom.has .ico{color:#34d399}
+.empbtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border-radius:18px;cursor:pointer;color:var(--text,#fff);font:inherit;background:linear-gradient(135deg,rgba(251,191,36,.14),rgba(245,158,11,.04));border:1px solid rgba(251,191,36,.35);transition:transform .2s,border-color .2s,box-shadow .2s;animation:rise .65s .05s var(--ease) both}
+.empbtn:hover{transform:translateY(-1px);border-color:rgba(251,191,36,.6);box-shadow:0 12px 30px -14px rgba(251,191,36,.6)}
+.empbtn .ei{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;background:linear-gradient(135deg,#fbbf24,#f59e0b);box-shadow:0 8px 20px -8px rgba(251,191,36,.9)}
+.empbtn .ei .ico{width:20px;height:20px;color:#1c1203}
+.empbtn .et{flex:1;min-width:0}
+.empbtn b{display:block;font-size:14px;letter-spacing:-.01em}
+.empbtn small{display:block;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empbtn .ea{width:18px;height:18px;color:#fbbf24;flex:none}
+#mJust.emp .jic{background:linear-gradient(135deg,rgba(251,191,36,.25),rgba(245,158,11,.08));border-color:rgba(251,191,36,.4)}
+#mJust.emp .jic .ico{color:#fbbf24}
+#mJust.emp .jstate.ok{background:rgba(251,191,36,.1);border-color:rgba(251,191,36,.35);color:#fde68a}
+.mes{margin:0 0 14px}
+.mes:last-child{margin-bottom:0}
+.mes h4{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:13px;font-weight:800;letter-spacing:.02em}
+.mes h4 .dot{width:8px;height:8px;border-radius:50%;background:var(--line2)}
+.mes.ok h4 .dot{background:#34d399;box-shadow:0 0 8px rgba(52,211,153,.6)}
+.mes h4 small{margin-left:auto;color:var(--muted);font-weight:600}
 .jbadge{font-style:normal;margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:linear-gradient(135deg,#10b981,#34d399);color:#03130c;font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
 .jhead{display:flex;align-items:center;gap:12px;margin-bottom:4px}
 .jhead .jic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,rgba(16,185,129,.25),rgba(52,211,153,.08));border:1px solid rgba(52,211,153,.35);flex:none}
@@ -337,6 +354,8 @@ a{color:inherit}
   <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
   <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
   <symbol id="i-seal" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="m9 14 2 2 4-4"/></symbol>
+  <symbol id="i-team" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14a6.5 6.5 0 0 1 3.5 6"/></symbol>
+  <symbol id="i-brief" viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="13" rx="2.5"/><path d="M8.5 7V5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v2M2.5 13h19M11 12h2v2h-2z"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
   <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M3 21v-5h5"/></symbol>
@@ -367,6 +386,8 @@ a{color:inherit}
       <button class="iconbtn" id="bRefresh" title="Actualizar"><svg class="ico"><use href="#i-refresh"/></svg></button>
     </div>
 
+    <button class="empbtn" id="bEmp"><span class="ei"><svg class="ico"><use href="#i-brief"/></svg></span><span class="et"><b>Documentación de la empresa</b><small id="eSub">DNI, licencias, modelos censales… siempre a mano</small></span><svg class="ico ea"><use href="#i-right"/></svg></button>
+
     <div class="hero glass">
       <div class="ring" id="ring">
         <svg viewBox="0 0 120 120"><circle class="bgc" cx="60" cy="60" r="52" fill="none" stroke-width="10"/><circle class="fgc" id="ringc" cx="60" cy="60" r="52" fill="none" stroke="url(#rg)" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="326.73"/></svg>
@@ -392,6 +413,7 @@ a{color:inherit}
     <div class="sidebtns">
       <a class="btn sm" id="bFolder" target="_blank" rel="noopener"><svg class="ico"><use href="#i-folder"/></svg>Carpeta en Drive</a>
       <button class="btn sm" id="bJust"><svg class="ico"><use href="#i-seal"/></svg><span>Justificantes presentados</span><em class="jbadge" id="jN" hidden></em></button>
+      <button class="btn sm" id="bNom"><svg class="ico"><use href="#i-team"/></svg><span>Nóminas de empleados</span><em class="jbadge" id="nN" hidden></em></button>
       <button class="btn sm" id="bCopy"><svg class="ico"><use href="#i-copy"/></svg>Traer del trimestre anterior</button>
       <button class="btn sm" id="bInstall" hidden><svg class="ico"><use href="#i-down"/></svg>Instalar app</button>
       <button class="btn sm" id="bIos" hidden><svg class="ico"><use href="#i-phone"/></svg>Instalar en iPhone</button>
@@ -442,7 +464,7 @@ a{color:inherit}
 <div class="ov" id="mJust">
   <div class="sheet">
     <div class="grab"></div>
-    <div class="jhead"><div class="jic"><svg class="ico"><use href="#i-seal"/></svg></div><div><h2 id="jTitle">Justificantes presentados</h2></div></div>
+    <div class="jhead"><div class="jic"><svg class="ico"><use id="jIco" href="#i-seal"/></svg></div><div><h2 id="jTitle">Justificantes presentados</h2></div></div>
     <p class="sub" id="jSub">Modelos y justificantes que te entrega el gestor una vez presentado el trimestre</p>
     <div class="jstate" id="jState"></div>
     <div id="jList"></div>
@@ -489,6 +511,10 @@ a{color:inherit}
 const API = 'https://script.google.com/macros/s/AKfycbwUpSfh8QJ_HASgPYQljFTA89Sj1YzYzusn5dNhPGwaRDqfNim51Xj798rPNXu790u6/exec';
 const MAX_MB = 25;
 const JUST = '__just'; // id especial: justificantes presentados del trimestre
+const NOMS = ['__nom1', '__nom2', '__nom3']; // nóminas de cada mes del trimestre
+const EMP = '__emp'; // documentación general de la empresa (igual en todos los trimestres)
+const ESPECIAL = id => id === JUST || id === EMP || NOMS.includes(id);
+const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 const EMOS = ['📄','🧾','🏠','📱','📡','🛒','👤','💶','🏦','⚡','💧','📞','🚗','🧮','📦','💼','🛠️','⛽'];
 const QN = ['1er','2º','3er','4º'];
 const QM = ['Enero – Marzo','Abril – Junio','Julio – Septiembre','Octubre – Diciembre'];
@@ -629,7 +655,7 @@ function render(stagger){
   const C = 326.73; $('#ringc').style.strokeDashoffset = C - C * pct / 100;
   $('#ring').classList.toggle('full', total > 0 && hechas === total);
   $('#ringc').setAttribute('stroke', total > 0 && hechas === total ? 'url(#rgok)' : 'url(#rg)');
-  $('#count').innerHTML = total ? `<b>${hechas}</b> de <b>${total}</b> reunidas · <b>${S.archivos.filter(a => a.tareaId !== JUST).length}</b> doc.` : 'Añade lo que tienes que reunir';
+  $('#count').innerHTML = total ? `<b>${hechas}</b> de <b>${total}</b> reunidas · <b>${S.archivos.filter(a => !ESPECIAL(a.tareaId)).length}</b> doc.` : 'Añade lo que tienes que reunir';
 
   // Plazo
   const dl = $('#dl'), dd = deadline(S.tri), today = new Date(); today.setHours(0,0,0,0);
@@ -656,6 +682,10 @@ function render(stagger){
   else { bf.removeAttribute('href'); bf.onclick = abrirCarpeta; }
   const nj = S.archivos.filter(a => a.tareaId === JUST).length;
   $('#jN').hidden = !nj; $('#jN').textContent = nj; $('#bJust').classList.toggle('has', nj > 0);
+  const nn = S.archivos.filter(a => NOMS.includes(a.tareaId)).length;
+  $('#nN').hidden = !nn; $('#nN').textContent = nn; $('#bNom').classList.toggle('has', nn > 0);
+  const ne = S.archivos.filter(a => a.tareaId === EMP).length;
+  $('#eSub').textContent = ne ? `${ne} documento${ne > 1 ? 's' : ''} · DNI, licencias, modelos censales…` : 'DNI, licencias, modelos censales… siempre a mano';
   if ($('#mJust').classList.contains('show')) renderJust();
   const prev = prevConTareas();
   $('#bCopy').hidden = !prev;
@@ -856,7 +886,7 @@ function pickFiles(id){ upTarget = id; $('#fileIn').value = ''; $('#fileIn').cli
 $('#fileIn').addEventListener('change', e => { if (upTarget) subir(upTarget, [...e.target.files]); });
 
 async function subir(tareaId, files){
-  if (tareaId !== JUST) S.open.add(tareaId);
+  if (!ESPECIAL(tareaId)) S.open.add(tareaId);
   for (const f of files){
     if (f.size > MAX_MB * 1048576){ toast(`“${f.name}” pesa más de ${MAX_MB} MB`, 'err'); continue; }
     const k = Math.random().toString(36).slice(2);
@@ -872,7 +902,7 @@ async function subir(tareaId, files){
       delete S.up[k];
       S.archivos.push(j.archivo); S.carpeta = j.carpeta; saveCache();
       render();
-      toast(tareaId === JUST ? `🧾 Justificante “${f.name}” guardado` : `📎 ${f.name} guardado en Drive`);
+      toast(tareaId === JUST ? `🧾 Justificante “${f.name}” guardado` : NOMS.includes(tareaId) ? `👥 Nómina “${f.name}” guardada` : tareaId === EMP ? `💼 “${f.name}” guardado en Documentación de la empresa` : `📎 ${f.name} guardado en Drive`);
     }catch(err){
       delete S.up[k]; renderList(); toast(`No se subió “${f.name}”: ${err.message}`, 'err');
     }
@@ -890,30 +920,72 @@ document.addEventListener('dragleave', e => { if (!e.relatedTarget && dragCard){
 document.addEventListener('drop', e => {
   if (!e.dataTransfer || !e.dataTransfer.files.length) return;
   e.preventDefault();
-  if (e.target.closest && e.target.closest('#mJust')){ dragCard && dragCard.classList.remove('drag'); dragCard = null; subir(JUST, [...e.dataTransfer.files]); return; }
+  if (e.target.closest && e.target.closest('#mJust')){
+    dragCard && dragCard.classList.remove('drag'); dragCard = null;
+    const zona = e.target.closest('[data-box]');
+    if (box === 'just') subir(JUST, [...e.dataTransfer.files]);
+    else if (box === 'emp') subir(EMP, [...e.dataTransfer.files]);
+    else if (zona) subir(zona.dataset.box, [...e.dataTransfer.files]);
+    else toast('Suelta las nóminas encima del mes que toca', 'err');
+    return;
+  }
   const c = e.target.closest && e.target.closest('.card');
   dragCard && dragCard.classList.remove('drag'); dragCard = null;
   if (c) subir(c.dataset.id, [...e.dataTransfer.files]);
   else toast('Suelta los archivos encima de una tarea', 'err');
 });
 
-/* ---------- Justificantes presentados ---------- */
+/* ---------- Justificantes presentados y nóminas ---------- */
+let box = 'just';
+const upHTML = u => `<div class="file" data-up="${u.k}"><span class="fi">${ext(u.nombre)}</span><div class="fn"><a>${esc(u.nombre)}</a><div class="prog${u.p >= 1 ? ' ind' : ''}"><i style="width:${Math.round(u.p * 100)}%"></i></div></div></div>`;
+const hover = () => matchMedia('(hover:hover)').matches;
 function renderJust(){
   const {y, q} = triParts(S.tri);
-  $('#jTitle').textContent = `Justificantes · T${q} ${y}`;
-  const fs = S.archivos.filter(a => a.tareaId === JUST);
-  const ups = Object.values(S.up).filter(u => u.tareaId === JUST);
   const st = $('#jState');
-  st.className = 'jstate' + (fs.length ? ' ok' : '');
-  st.textContent = fs.length ? `✓ ${fs.length} justificante${fs.length > 1 ? 's' : ''} guardado${fs.length > 1 ? 's' : ''} del ${QN[q-1]} trimestre ${y}` : `Aún no hay justificantes del ${QN[q-1]} trimestre ${y}`;
-  $('#jList').innerHTML = `<div class="flist">${fs.map(fileHTML).join('')}${ups.map(u => `<div class="file" data-up="${u.k}"><span class="fi">${ext(u.nombre)}</span><div class="fn"><a>${esc(u.nombre)}</a><div class="prog${u.p >= 1 ? ' ind' : ''}"><i style="width:${Math.round(u.p * 100)}%"></i></div></div></div>`).join('')}<div class="drop" data-act="jup"><svg class="ico"><use href="#i-clip"/></svg>${matchMedia('(hover:hover)').matches ? 'Arrastra aquí o pulsa para subir justificantes' : 'Pulsa para subir justificantes (PDF o fotos)'}</div></div>`;
+  $('#mJust').classList.toggle('emp', box === 'emp');
+  if (box === 'emp'){
+    $('#jIco').setAttribute('href', '#i-brief');
+    $('#jTitle').textContent = 'Documentación de la empresa';
+    $('#jSub').textContent = 'Documentos generales que no son de ningún trimestre: DNI del autónomo, licencia de apertura, modelos censales (036/037), escrituras, contratos… Es la misma carpeta en todos los trimestres.';
+    const fs = S.archivos.filter(a => a.tareaId === EMP).sort((a, b) => String(a.nombre).localeCompare(String(b.nombre), 'es'));
+    const ups = Object.values(S.up).filter(u => u.tareaId === EMP);
+    st.className = 'jstate' + (fs.length ? ' ok' : '');
+    st.textContent = fs.length ? `💼 ${fs.length} documento${fs.length > 1 ? 's' : ''} de la empresa guardado${fs.length > 1 ? 's' : ''}` : 'Aún no has subido documentos de la empresa';
+    $('#jList').innerHTML = `<div class="flist">${fs.map(fileHTML).join('')}${ups.map(upHTML).join('')}<div class="drop" data-act="jup" data-box="${EMP}"><svg class="ico"><use href="#i-clip"/></svg>${hover() ? 'Arrastra aquí o pulsa para subir documentos de la empresa' : 'Pulsa para subir documentos (PDF o fotos)'}</div></div>`;
+  } else if (box === 'just'){
+    $('#jIco').setAttribute('href', '#i-seal');
+    $('#jTitle').textContent = `Justificantes · T${q} ${y}`;
+    $('#jSub').textContent = 'Modelos y justificantes que te entrega el gestor una vez presentado el trimestre';
+    const fs = S.archivos.filter(a => a.tareaId === JUST);
+    const ups = Object.values(S.up).filter(u => u.tareaId === JUST);
+    st.className = 'jstate' + (fs.length ? ' ok' : '');
+    st.textContent = fs.length ? `✓ ${fs.length} justificante${fs.length > 1 ? 's' : ''} guardado${fs.length > 1 ? 's' : ''} del ${QN[q-1]} trimestre ${y}` : `Aún no hay justificantes del ${QN[q-1]} trimestre ${y}`;
+    $('#jList').innerHTML = `<div class="flist">${fs.map(fileHTML).join('')}${ups.map(upHTML).join('')}<div class="drop" data-act="jup" data-box="${JUST}"><svg class="ico"><use href="#i-clip"/></svg>${hover() ? 'Arrastra aquí o pulsa para subir justificantes' : 'Pulsa para subir justificantes (PDF o fotos)'}</div></div>`;
+  } else {
+    $('#jIco').setAttribute('href', '#i-team');
+    $('#jTitle').textContent = `Nóminas · T${q} ${y}`;
+    $('#jSub').textContent = 'Las nóminas de los empleados de cada mes del trimestre, tal como te las pasa el gestor';
+    let conMes = 0;
+    $('#jList').innerHTML = NOMS.map((id, i) => {
+      const mes = MESES[(q - 1) * 3 + i];
+      const fs = S.archivos.filter(a => a.tareaId === id);
+      const ups = Object.values(S.up).filter(u => u.tareaId === id);
+      if (fs.length) conMes++;
+      return `<div class="mes${fs.length ? ' ok' : ''}"><h4><span class="dot"></span>${mes} ${y}<small>${fs.length ? fs.length + ' nómina' + (fs.length > 1 ? 's' : '') : 'pendiente'}</small></h4><div class="flist">${fs.map(fileHTML).join('')}${ups.map(upHTML).join('')}<div class="drop" data-act="jup" data-box="${id}"><svg class="ico"><use href="#i-clip"/></svg>${hover() ? `Arrastra aquí las nóminas de ${mes.toLowerCase()}` : `Subir nóminas de ${mes.toLowerCase()}`}</div></div></div>`;
+    }).join('');
+    st.className = 'jstate' + (conMes === 3 ? ' ok' : '');
+    st.textContent = conMes === 3 ? `✓ Nóminas de los 3 meses guardadas` : `${conMes} de 3 meses con nóminas · ${QM[q-1]} ${y}`;
+  }
 }
-$('#bJust').onclick = () => { renderJust(); openM('#mJust'); };
-$('#jFolder').onclick = () => abrirCarpeta(null, 'justificantes');
+function abrirBox(k){ box = k; renderJust(); openM('#mJust'); }
+$('#bJust').onclick = () => abrirBox('just');
+$('#bNom').onclick = () => abrirBox('nom');
+$('#bEmp').onclick = () => abrirBox('emp');
+$('#jFolder').onclick = () => abrirCarpeta(null, box === 'just' ? 'justificantes' : box === 'emp' ? 'empresa' : 'nominas');
 $('#jList').addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if (!el) return;
-  if (el.dataset.act === 'jup') pickFiles(JUST);
-  if (el.dataset.act === 'delf'){ const fid = el.closest('.file').dataset.fid, a = S.archivos.find(x => String(x.id) === fid); confirmar('¿Quitar justificante?', `“${a.nombre}” irá a la papelera de tu Google Drive (se puede recuperar).`, () => borrarArchivo(a), 'Quitar'); }
+  if (el.dataset.act === 'jup') pickFiles(el.dataset.box);
+  if (el.dataset.act === 'delf'){ const fid = el.closest('.file').dataset.fid, a = S.archivos.find(x => String(x.id) === fid); confirmar(box === 'just' ? '¿Quitar justificante?' : box === 'emp' ? '¿Quitar documento?' : '¿Quitar nómina?', `“${a.nombre}” irá a la papelera de tu Google Drive (se puede recuperar).`, () => borrarArchivo(a), 'Quitar'); }
 });
 
 /* ---------- Modal tarea ---------- */

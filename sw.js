@@ -1,5 +1,5 @@
 // Trimestres IVA — service worker
-const V = 'trimestre-v9';
+const V = 'trimestre-v10';
 const SHELL = ['./', './index.html', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

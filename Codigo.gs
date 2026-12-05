@@ -44,7 +44,7 @@ const ACCIONES = {
   copiar: copiar_,
   subir: subir_,
   borrarArchivo: borrarArchivo_,
-  carpeta: (r) => ({ ok: true, url: (r.sub === 'justificantes' ? carpetaJust_(r.tri) : carpetaTri_(r.tri, true)).getUrl() })
+  carpeta: (r) => ({ ok: true, url: (r.sub === 'justificantes' ? carpetaJust_(r.tri) : r.sub === 'nominas' ? carpetaSub_(r.tri, 'Nóminas') : r.sub === 'empresa' ? carpetaEmp_() : carpetaTri_(r.tri, true)).getUrl() })
 };
 
 /* ---------- Claves ---------- */
@@ -74,7 +74,7 @@ function datos_(r) {
     ok: true,
     tri: tri,
     tareas: tareas.filter(t => t.trimestre === tri).sort((a, b) => a.orden - b.orden),
-    archivos: archivos.filter(a => a.trimestre === tri),
+    archivos: archivos.filter(a => a.trimestre === tri || a.trimestre === 'GENERAL'),
     resumen: resumen,
     carpeta: carpeta ? carpeta.getUrl() : ''
   };
@@ -177,9 +177,13 @@ function actualiza_(id, fn) {
 
 /* ---------- Archivos ---------- */
 const JUST = '__just'; // justificantes presentados del trimestre (los que entrega el gestor)
+const NOMS = ['__nom1', '__nom2', '__nom3']; // nóminas de cada mes del trimestre
+const EMP = '__emp'; // documentación general de la empresa (no va por trimestre)
+const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 
 function subir_(r) {
-  if (String(r.tareaId) === JUST) return subirJust_(r);
+  if (String(r.tareaId) === EMP) return subirEmp_(r);
+  if (String(r.tareaId) === JUST || NOMS.indexOf(String(r.tareaId)) >= 0) return subirJust_(r);
   const tarea = filas_('Tareas', H_TAREAS).find(t => t.id === String(r.tareaId));
   if (!tarea) throw new Error('Tarea no encontrada');
   const carpeta = carpetaTri_(tarea.trimestre, true);
@@ -195,21 +199,53 @@ function subir_(r) {
 
 function subirJust_(r) {
   const tri = String(r.tri || '');
-  const carpeta = carpetaJust_(tri);
+  const id = String(r.tareaId);
+  const n = NOMS.indexOf(id);
+  let carpeta, desc;
+  if (n >= 0) {
+    const m = /^(\d{4})-T([1-4])$/.exec(tri);
+    if (!m) throw new Error('Trimestre inválido');
+    const mi = (+m[2] - 1) * 3 + n;
+    const nomMes = String(mi + 1).padStart(2, '0') + ' ' + MESES[mi];
+    carpeta = subcarpeta_(carpetaSub_(tri, 'Nóminas'), nomMes);
+    desc = 'Nómina ' + MESES[mi] + ' ' + m[1];
+  } else {
+    carpeta = carpetaJust_(tri);
+    desc = 'Justificante presentado · Trimestre ' + tri;
+  }
   const bytes = Utilities.base64Decode(r.data);
   const nombre = String(r.nombre).replace(/[\\/:*?"<>|]/g, '_');
   const f = carpeta.createFile(Utilities.newBlob(bytes, r.mime || 'application/octet-stream', nombre));
-  f.setDescription('Justificante presentado · Trimestre ' + tri);
-  const a = { id: uid_(), tareaId: JUST, trimestre: tri, nombre: r.nombre, fileId: f.getId(), url: f.getUrl(), mime: r.mime || '', size: bytes.length, fecha: new Date() };
+  f.setDescription(desc);
+  const a = { id: uid_(), tareaId: id, trimestre: tri, nombre: r.nombre, fileId: f.getId(), url: f.getUrl(), mime: r.mime || '', size: bytes.length, fecha: new Date() };
   hoja_('Archivos', H_ARCH).appendRow(H_ARCH.map(h => a[h]));
   return { ok: true, archivo: limpia_(a), carpeta: carpetaTri_(tri, true).getUrl() };
 }
 
+function subirEmp_(r) {
+  const carpeta = carpetaEmp_();
+  const bytes = Utilities.base64Decode(r.data);
+  const nombre = String(r.nombre).replace(/[\\/:*?"<>|]/g, '_');
+  const f = carpeta.createFile(Utilities.newBlob(bytes, r.mime || 'application/octet-stream', nombre));
+  f.setDescription('Documentación de la empresa');
+  const a = { id: uid_(), tareaId: EMP, trimestre: 'GENERAL', nombre: r.nombre, fileId: f.getId(), url: f.getUrl(), mime: r.mime || '', size: bytes.length, fecha: new Date() };
+  hoja_('Archivos', H_ARCH).appendRow(H_ARCH.map(h => a[h]));
+  return { ok: true, archivo: limpia_(a), carpeta: r.tri ? carpetaTri_(r.tri, true).getUrl() : '' };
+}
+
+/** Carpeta "Documentación de la empresa" junto a las de los trimestres. */
+function carpetaEmp_() {
+  return subcarpeta_(DriveApp.getFileById(SHEET_ID).getParents().next(), 'Documentación de la empresa');
+}
+
 /** Subcarpeta "Justificantes" dentro de la carpeta del trimestre. */
-function carpetaJust_(tri) {
-  const padre = carpetaTri_(tri, true);
-  const it = padre.getFoldersByName('Justificantes');
-  return it.hasNext() ? it.next() : padre.createFolder('Justificantes');
+function carpetaJust_(tri) { return carpetaSub_(tri, 'Justificantes'); }
+
+/** Subcarpeta con nombre dentro de la carpeta del trimestre (la crea si no existe). */
+function carpetaSub_(tri, nombre) { return subcarpeta_(carpetaTri_(tri, true), nombre); }
+function subcarpeta_(padre, nombre) {
+  const it = padre.getFoldersByName(nombre);
+  return it.hasNext() ? it.next() : padre.createFolder(nombre);
 }
 
 function borrarArchivo_(r) {
