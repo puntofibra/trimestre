@@ -473,7 +473,7 @@ const LS = {
 };
 const S = {
   pass: LS.get('tri_pass', ''),
-  tri: LS.get('tri_sel', defaultTri()),
+  tri: defaultTri(),
   year: 0,
   tareas: [], archivos: [], resumen: {}, carpeta: '',
   filtro: 'todas', q: '', open: new Set(), up: {}, loading: false
@@ -485,10 +485,9 @@ const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 function defaultTri(){
-  // El trimestre que toca presentar: el anterior al actual
-  const d = new Date(); let y = d.getFullYear(), q = Math.floor(d.getMonth() / 3); // 0..3 actual
-  if (q === 0){ y--; q = 4; }
-  return y + '-T' + q;
+  // El trimestre en el que estamos (por fecha de hoy)
+  const d = new Date();
+  return d.getFullYear() + '-T' + (Math.floor(d.getMonth() / 3) + 1);
 }
 const triParts = t => ({ y: +t.slice(0, 4), q: +t.slice(-1) });
 const triKey = (y, q) => y + '-T' + q;
