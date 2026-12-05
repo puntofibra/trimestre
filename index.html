@@ -150,7 +150,10 @@ a{color:inherit}
 #mJust.emp .jstate.ok{background:rgba(251,191,36,.1);border-color:rgba(251,191,36,.35);color:#fde68a}
 .rolchip{display:none;font-size:11px;font-weight:800;padding:3px 8px;border-radius:8px;background:rgba(56,189,248,.15);color:#7dd3fc;border:1px solid rgba(56,189,248,.35);margin-left:6px;vertical-align:middle}
 body.gestor .rolchip{display:inline-block}
-body.gestor #bAjustes{display:none}
+body.gestor #bAjustes,body.gestor #bAdd,body.gestor #bAdd2,body.gestor #bCopy,body.gestor #bFolder,body.gestor #jFolder,
+body.gestor .del,body.gestor [data-act="edit"],body.gestor [data-act="next"],body.gestor .empty .row{display:none!important}
+body.gestor .chk{pointer-events:none}
+body.gestor .file .fn a{cursor:pointer}
 .ajsec{margin:0 0 20px}
 .ajsec h3{margin:0 0 4px;font-size:15px}
 .ajsec .hint{color:var(--muted);font-size:13px;margin:0 0 12px}
@@ -576,7 +579,7 @@ const LS = {
   del(k){ try{ localStorage.removeItem(k); }catch(e){} }
 };
 const S = {
-  pass: LS.get('tri_pass', ''),
+  pass: LS.get('tri_pass', '') || (() => { try{ return sessionStorage.getItem('tri_pass') || ''; }catch(e){ return ''; } })(),
   rol: LS.get('tri_rol', 'admin'),
   tri: defaultTri(),
   year: 0,
@@ -647,7 +650,9 @@ $('#lform').addEventListener('submit', async e => {
   try{
     S.pass = p;
     const j = await api('login', { registrar: true, disp: disp() });
-    LS.set('tri_pass', p); setRol(j.rol);
+    if (j.rol === 'gestor'){ LS.del('tri_pass'); try{ sessionStorage.setItem('tri_pass', p); }catch(e){} }
+    else LS.set('tri_pass', p);
+    setRol(j.rol);
     try{ sessionStorage.setItem('tri_log', '1'); }catch(e){}
     showApp();
   }catch(err){
@@ -658,7 +663,7 @@ $('#lform').addEventListener('submit', async e => {
   }finally{ b.disabled = false; b.textContent = 'Entrar'; }
 });
 function logout(silent){
-  S.pass = ''; LS.del('tri_pass'); LS.del('tri_rol');
+  S.pass = ''; LS.del('tri_pass'); LS.del('tri_rol'); try{ sessionStorage.removeItem('tri_pass'); }catch(e){}
   $('#app').hidden = true; $('#login').hidden = false; $('#lpass').value = '';
   if (silent) $('#lerr').textContent = 'Tu clave ya no es válida, vuelve a entrar';
   setTimeout(() => $('#lpass').focus(), 100);
@@ -840,7 +845,7 @@ function fileHTML(a){
   const e = ext(a.nombre), cls = /PDF/.test(e) ? 'pdf' : /JPG|JPEG|PNG|HEIC|WEBP|GIF/.test(e) ? 'img' : /XLS|CSV|XLSX/.test(e) ? 'xls' : '';
   const kb = a.size > 1048576 ? (a.size / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(a.size / 1024)) + ' KB';
   const f = a.fecha ? new Date(a.fecha).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }) : '';
-  return `<div class="file" data-fid="${a.id}"><span class="fi ${cls}">${e}</span><div class="fn"><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.nombre)}</a><small>${kb} · ${f}</small></div><button class="iconbtn del" data-act="delf" title="Quitar documento"><svg class="ico"><use href="#i-x"/></svg></button></div>`;
+  return `<div class="file" data-fid="${a.id}"><span class="fi ${cls}">${e}</span><div class="fn"><a href="${esc(a.url)}" target="_blank" rel="noopener" data-dl="${a.id}">${esc(a.nombre)}</a><small>${kb} · ${f}</small></div><button class="iconbtn del" data-act="delf" title="Quitar documento"><svg class="ico"><use href="#i-x"/></svg></button></div>`;
 }
 function prevConTareas(){
   let t = S.tri;
@@ -1051,6 +1056,25 @@ $('#jList').addEventListener('click', e => {
   if (el.dataset.act === 'delf'){ const fid = el.closest('.file').dataset.fid, a = S.archivos.find(x => String(x.id) === fid); confirmar(box === 'just' ? '¿Quitar justificante?' : box === 'emp' ? '¿Quitar documento?' : '¿Quitar nómina?', `“${a.nombre}” irá a la papelera de tu Google Drive (se puede recuperar).`, () => borrarArchivo(a), 'Quitar'); }
 });
 
+/* ---------- Descarga para el gestor (no tiene acceso a tu Drive) ---------- */
+document.addEventListener('click', async e => {
+  const a = e.target.closest && e.target.closest('a[data-dl]');
+  if (!a || S.rol !== 'gestor') return;
+  e.preventDefault(); e.stopPropagation();
+  if (a.dataset.busy) return; a.dataset.busy = '1';
+  const txt = a.textContent; a.textContent = 'Descargando…';
+  try{
+    const j = await api('descargar', { id: a.dataset.dl });
+    const bin = atob(j.data), buf = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+    const url = URL.createObjectURL(new Blob([buf], { type: j.mime }));
+    const l = document.createElement('a'); l.href = url; l.download = j.nombre; document.body.appendChild(l); l.click(); l.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    toast('⬇️ ' + j.nombre);
+  }catch(err){ toast('No se pudo descargar: ' + err.message, 'err'); }
+  finally{ a.textContent = txt; delete a.dataset.busy; }
+}, true);
+
 /* ---------- Ajustes ---------- */
 let REG = [], regQ = '';
 async function abrirAjustes(){
@@ -1139,7 +1163,7 @@ function closeM(){ if (!curM) return; curM.classList.remove('show'); curM = mSta
 $$('.ov').forEach(o => o.addEventListener('click', e => { if (e.target === o || e.target.closest('[data-close]')) closeM(); }));
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') closeM();
-  if (e.key === 'n' && !curM && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !$('#app').hidden){ e.preventDefault(); openTask(); }
+  if (e.key === 'n' && S.rol !== 'gestor' && !curM && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !$('#app').hidden){ e.preventDefault(); openTask(); }
 });
 // Deslizar hacia abajo para cerrar en móvil
 $$('.sheet').forEach(sh => {

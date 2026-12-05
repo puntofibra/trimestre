@@ -28,7 +28,8 @@ function doPost(e) {
     req._rol = rol;
     const fn = ACCIONES[req.accion];
     if (!fn) return out_({ ok: false, error: 'Acción desconocida: ' + req.accion });
-    if (['ajustesVer', 'ajustesGuardar'].indexOf(req.accion) >= 0 && rol !== 'admin') return out_({ ok: false, error: 'Solo el administrador puede abrir los ajustes' });
+    // El gestor solo puede ver, descargar, subir documentos y marcar "Descargado por el gestor"
+    if (rol === 'gestor' && GESTOR_PUEDE.indexOf(req.accion) < 0) return out_({ ok: false, error: 'Con el acceso de gestor no se puede hacer esto' });
     const lectura = ['datos', 'ajustesVer'].indexOf(req.accion) >= 0;
     if (lectura) return out_(fn(req));
     const lock = LockService.getScriptLock();
@@ -39,7 +40,10 @@ function doPost(e) {
   }
 }
 
+const GESTOR_PUEDE = ['login', 'datos', 'subir', 'gestor', 'descargar'];
+
 const ACCIONES = {
+  descargar: descargar_,
   login: (r) => { if (r.registrar) log_(r, 'Entrada', ''); return { ok: true, rol: r._rol }; },
   ajustesVer: ajustesVer_,
   ajustesGuardar: ajustesGuardar_,
@@ -332,6 +336,15 @@ function carpetaSub_(tri, nombre) { return subcarpeta_(carpetaTri_(tri, true), n
 function subcarpeta_(padre, nombre) {
   const it = padre.getFoldersByName(nombre);
   return it.hasNext() ? it.next() : padre.createFolder(nombre);
+}
+
+/** Devuelve el archivo en base64 (el gestor no tiene acceso a tu Drive). */
+function descargar_(r) {
+  const fila = filas_('Archivos', H_ARCH).find(a => a.id === String(r.id));
+  if (!fila) throw new Error('Documento no encontrado');
+  const blob = DriveApp.getFileById(fila.fileId).getBlob();
+  if (r._rol === 'gestor') log_(r, 'Descargó documento', fila.nombre + (NOMBRE_ESP_[fila.tareaId] ? ' · ' + NOMBRE_ESP_[fila.tareaId] : '') + (fila.trimestre === 'GENERAL' ? '' : ' · ' + String(fila.trimestre).replace('-', ' ')));
+  return { ok: true, nombre: fila.nombre, mime: blob.getContentType() || fila.mime || 'application/octet-stream', data: Utilities.base64Encode(blob.getBytes()) };
 }
 
 function borrarArchivo_(r) {
