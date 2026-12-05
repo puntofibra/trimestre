@@ -140,8 +140,9 @@ a{color:inherit}
 .q.on .mini{background:rgba(0,0,0,.2)} .q.on .mini i{background:#fff}
 .q.cur::before{content:"";position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--ok2);box-shadow:0 0 8px var(--ok2)}
 
-.sidebtns{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;animation:rise .7s .15s var(--ease) both;padding-bottom:2px}
-.sidebtns::-webkit-scrollbar{display:none}
+.sidebtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;animation:rise .7s .15s var(--ease) both}
+.sidebtns .btn{white-space:normal;text-align:left;justify-content:flex-start;line-height:1.25;min-height:46px}
+.sidebtns .btn svg{flex:none}
 #bJust,#bNom{position:relative}
 #bJust.has,#bNom.has{border-color:rgba(52,211,153,.45);color:#a7f3d0}
 #bJust.has .ico,#bNom.has .ico{color:#34d399}
@@ -385,7 +386,7 @@ body.cliente .file .fn a{cursor:pointer}
   .ring{width:170px;height:170px}
   .ring .val b{font-size:42px}
   .hinfo h1{font-size:24px}
-  .sidebtns{flex-direction:column;overflow:visible}
+  .sidebtns{display:flex;flex-direction:column}
   .sidebtns .btn{justify-content:flex-start;width:100%;padding:12px 16px}
   .main{padding-top:4px;gap:16px}
   .addtop{display:inline-flex;height:44px}
