@@ -485,9 +485,11 @@ const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 function defaultTri(){
-  // El trimestre en el que estamos (por fecha de hoy)
-  const d = new Date();
-  return d.getFullYear() + '-T' + (Math.floor(d.getMonth() / 3) + 1);
+  // El trimestre en curso; del 1 al 20 del primer mes de cada trimestre
+  // (ene, abr, jul, oct) se muestra el anterior, que es el que se presenta
+  const d = new Date(); let y = d.getFullYear(), q = Math.floor(d.getMonth() / 3) + 1;
+  if (d.getMonth() % 3 === 0 && d.getDate() <= 20){ q--; if (!q){ q = 4; y--; } }
+  return y + '-T' + q;
 }
 const triParts = t => ({ y: +t.slice(0, 4), q: +t.slice(-1) });
 const triKey = (y, q) => y + '-T' + q;
