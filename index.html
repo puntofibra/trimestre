@@ -954,6 +954,7 @@ async function showApp(){
   catch(e){ if (S.token && !/sesión|Sesión|suspendido|licencia|existe|pausa/.test(e.message)){ $('#login').hidden = true; $('#app').hidden = false; toast('Sin conexión: ' + e.message, 'err'); } }
 }
 function verComo(id){
+  S.verGes = !!(id && (S.modoGes || S.verGes));
   S.como = id || ''; try{ id ? sessionStorage.setItem('tri_como', id) : sessionStorage.removeItem('tri_como'); }catch(e){}
   while (curM) closeM();
   S.tareas = []; S.archivos = []; S.resumen = {}; S.tri = defaultTri(); S.year = +S.tri.slice(0, 4);
@@ -1184,7 +1185,7 @@ function cardHTML(t, i){
       <div class="meta">
         ${fs.length ? `<span class="tag fc"><svg class="ico"><use href="#i-clip"/></svg>${fs.length} doc${fs.length > 1 ? 's' : ''}</span>` : ''}
         ${fecha ? `<span class="tag ok">✓ ${fecha}</span>` : ''}
-        ${t.hecho ? `<span class="gst${t.gestor ? ' on' : ''}" data-act="gestor" role="checkbox" aria-checked="${!!t.gestor}" title="${t.gestor && t.fechaGestor ? 'Descargado el ' + new Date(t.fechaGestor).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }) : 'Márcalo cuando el gestor lo haya descargado'}"><span class="bx">✕</span>Descargado por el gestor</span>` : ''}
+        ${t.hecho ? `<span class="gst${t.gestor ? ' on' : ''}" data-act="gestor" role="checkbox" aria-checked="${!!t.gestor}" title="${t.gestor && t.fechaGestor ? 'Descargado el ' + new Date(t.fechaGestor).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }) : (S.rol === 'gestor' || S.verGes ? 'Márcalo cuando hayas descargado esta documentación' : 'Tu gestor lo marcará en cuanto haya descargado esta documentación')}"><span class="bx">✕</span>Descargado por el gestor</span>` : ''}
       </div>
     </div>
     <div class="acts">
