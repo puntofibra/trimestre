@@ -969,11 +969,24 @@ function panCreditos_(r) {
 /* ---- lo que hace el gestor en su panel ---- */
 function gesYo_() { const g = panel_(_P); if (!esGestor_(g)) throw new Error('No disponible en este panel'); return g; }
 function miCliente_(id) { const c = panel_(id); if (!c || String(c.padre) !== String(_P)) throw new Error('Cliente no encontrado'); return c; }
-function gesLista_() {
+function gesLista_(r) {
   const g = gesYo_();
   const movs = filas_('Creditos', H_CRED).filter(x => String(x.panel) === String(g.id)).slice(-40).reverse()
     .map(x => ({ fecha: fIso_(x.fecha), creditos: Number(x.creditos || 0), motivo: x.motivo, saldo: Number(x.saldo || 0) }));
-  return { ok: true, ges: gesInfo_(g), clientes: clientesDe_(g.id).map(panPub_), movs: movs };
+  // Resumen de cada cliente para el panel del gestor: trimestre que se le indica (el actual)
+  const tri = /^\d{4}-T[1-4]$/.test(String(r && r.tri || '')) ? String(r.tri) : '';
+  const tareas = filas_('Tareas', H_TAREAS), archivos = filas_('Archivos', H_ARCH), acc = hoja_('Accesos', H_ACC);
+  const na = acc.getLastRow() - 1, accs = na > 0 ? acc.getRange(2, 1, na, H_ACC.length).getValues() : [];
+  const clientes = clientesDe_(g.id).map(c => {
+    const o = panPub_(c), id = String(c.id);
+    const ts = tareas.filter(t => String(t.panel || '') === id && t.trimestre === tri);
+    o.triTotal = ts.length; o.triHechas = ts.filter(t => t.hecho).length; o.triRevisar = ts.filter(t => t.hecho && !t.gestor).length;
+    o.triDocs = archivos.filter(a => String(a.panel || '') === id && (a.trimestre === tri || a.trimestre === 'GENERAL')).length;
+    let ult = ''; for (let i = accs.length - 1; i >= 0; i--) if (String(accs[i][5] || '') === id && accs[i][1] !== 'Tu gestor' && accs[i][1] !== 'Soporte FuturMovil') { ult = fIso_(accs[i][0]); break; }
+    o.ultimo = ult;
+    return o;
+  });
+  return { ok: true, ges: gesInfo_(g), clientes: clientes, movs: movs, tri: tri };
 }
 function gesCrear_(r) {
   const g = gesYo_();

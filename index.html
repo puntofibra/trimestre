@@ -212,6 +212,67 @@ body.cliente .file .fn a{cursor:pointer}
 .lchip.ok{background:rgba(52,211,153,.15);color:#6ee7b7;border:1px solid rgba(52,211,153,.35)}
 .lchip.mal{background:rgba(248,113,113,.15);color:#fca5a5;border:1px solid rgba(248,113,113,.35)}
 .lchip.pr{background:rgba(251,191,36,.15);color:#fde68a;border:1px solid rgba(251,191,36,.35)}
+.modoges #bEmp,.modoges .hero,.modoges .qpick,.modoges #bFolder,.modoges #bJust,.modoges #bNom,.modoges #bCopy,.modoges #bCli,.modoges .fab{display:none!important}
+.modoges .main>:not(#gesMain):not(#gesAviso){display:none!important}
+#gesMain,#gesSide{display:none}
+.modoges #gesMain{display:flex;flex-direction:column;gap:16px}
+.modoges #gesSide{display:block}
+.gesrol{display:none;font-size:10px;font-weight:800;letter-spacing:.08em;padding:2px 7px;border-radius:7px;margin-left:6px;vertical-align:middle;background:linear-gradient(90deg,rgba(124,92,255,.35),rgba(34,211,238,.3));border:1px solid rgba(124,92,255,.5);color:#fff}
+.modoges .gesrol{display:inline-block}
+.gcred{padding:18px;border-radius:20px;background:linear-gradient(140deg,rgba(124,92,255,.35),rgba(34,211,238,.18));border:1px solid rgba(124,92,255,.45);position:relative;overflow:hidden;animation:rise .6s var(--ease) both}
+.gcred::after{content:"";position:absolute;right:-40px;top:-40px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.18),transparent 70%)}
+.gcred small{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.7);font-weight:700}
+.gcred .gn{font-size:46px;font-weight:800;line-height:1.05;margin:4px 0 2px}
+.gcred .gs{font-size:12.5px;color:rgba(255,255,255,.75);margin-bottom:12px}
+.gcred .btn{width:100%;justify-content:center;background:#fff;color:#1b1340;border-color:transparent;font-weight:800}
+.gcred .gcod{margin-top:10px;font-size:11.5px;color:rgba(255,255,255,.7);text-align:center}
+.gcred .gcod b{font-family:ui-monospace,monospace;color:#fff;letter-spacing:.06em;cursor:pointer}
+.ghead{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.ghead h2{margin:0;font-size:28px;letter-spacing:-.02em}
+.ghead p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.gstats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.gst{padding:14px 16px;border-radius:18px;background:var(--card);border:1px solid var(--line);animation:rise .6s var(--ease) both}
+.gst small{display:block;color:var(--muted);font-size:12px;font-weight:600}
+.gst b{display:block;font-size:26px;font-weight:800;margin-top:4px;line-height:1.1}
+.gst span{display:block;font-size:12px;color:var(--muted);margin-top:3px}
+.gst.ok b{color:#6ee7b7} .gst.warn b{color:#fde68a} .gst.bad b{color:#fca5a5}
+.gtools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.gtools .search{flex:1;min-width:200px}
+.gfil{display:flex;gap:6px;flex-wrap:wrap}
+.gfil button{padding:9px 13px;border-radius:12px;border:1px solid var(--line2);color:var(--muted);font-weight:700;font-size:12.5px;background:transparent}
+.gfil button.on{color:#fff;background:rgba(124,92,255,.25);border-color:rgba(124,92,255,.55)}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.gcli{position:relative;padding:16px;border-radius:20px;background:var(--card);border:1px solid var(--line);cursor:pointer;transition:transform .25s var(--ease),border-color .25s,box-shadow .25s;animation:rise .5s var(--ease) both}
+.gcli:hover{transform:translateY(-3px);border-color:rgba(124,92,255,.55);box-shadow:0 18px 40px -18px rgba(124,92,255,.6)}
+.gcli.off{opacity:.6}
+.gcli .gt{display:flex;gap:12px;align-items:center}
+.gcli .av{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:18px;flex:none;color:#fff}
+.gcli .gt b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gcli .gt small{display:block;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gcli .gt>div{min-width:0;flex:1}
+.gbar{height:7px;border-radius:9px;background:rgba(255,255,255,.07);overflow:hidden;margin:14px 0 6px}
+.gbar i{display:block;height:100%;border-radius:9px;background:var(--grad);transition:width .8s var(--ease)}
+.gpl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.gpl b{color:var(--text)}
+.gchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.gchip{font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:9px;background:rgba(255,255,255,.06);border:1px solid var(--line2);color:var(--muted)}
+.gchip.ok{background:rgba(52,211,153,.13);border-color:rgba(52,211,153,.35);color:#6ee7b7}
+.gchip.rev{background:rgba(251,191,36,.13);border-color:rgba(251,191,36,.4);color:#fde68a}
+.gchip.mal{background:rgba(248,113,113,.13);border-color:rgba(248,113,113,.4);color:#fca5a5}
+.gcli .gm{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;color:var(--muted);background:transparent;border:0;font-size:18px}
+.gcli .gm:hover{background:rgba(255,255,255,.08);color:var(--text)}
+.gcli .go{display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;font-weight:700;color:#c4b5fd}
+.gempty{padding:46px 20px;text-align:center;border-radius:22px;border:1px dashed var(--line2);background:rgba(255,255,255,.02)}
+.gempty .ei{font-size:46px}
+.gempty h3{margin:10px 0 6px}
+.gempty p{color:var(--muted);margin:0 0 16px}
+.gmenu{position:fixed;z-index:95;min-width:180px;padding:6px;border-radius:14px;background:rgba(21,21,43,.98);border:1px solid var(--line2);box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.gmenu button{display:flex;width:100%;gap:8px;align-items:center;padding:10px 12px;border-radius:10px;border:0;background:transparent;color:var(--text);font-size:13.5px;font-weight:600;text-align:left}
+.gmenu button:hover{background:rgba(255,255,255,.07)}
+.gmenu button.dan{color:#fca5a5}
+.gmovs{border-radius:18px;background:var(--card);border:1px solid var(--line);padding:6px 16px}
+.gmovs summary{cursor:pointer;padding:10px 0;font-weight:700;font-size:14px}
+@media (max-width:899px){.gstats{grid-template-columns:1fr 1fr}.ghead h2{font-size:23px}}
 .credbox{display:flex;align-items:center;gap:14px;padding:16px;border-radius:18px;margin:6px 0 12px;background:linear-gradient(135deg,rgba(124,92,255,.22),rgba(34,211,238,.12));border:1px solid rgba(124,92,255,.4)}
 .credbox .cn{font-size:38px;font-weight:800;line-height:1}
 .credbox .cl{font-size:13px;color:var(--muted);line-height:1.45}
@@ -507,12 +568,13 @@ body.cliente .file .fn a{cursor:pointer}
   <aside class="side">
     <div class="brand">
       <img src="icon-192.png?v=2" alt="">
-      <div><b>Trimestres IVA<span class="rolchip">GESTOR</span></b><small id="brandSub">FuturMovil</small></div>
+      <div><b>Trimestres IVA<span class="rolchip">GESTOR</span><span class="gesrol">PANEL GESTOR</span></b><small id="brandSub">FuturMovil</small></div>
       <div class="sp"></div>
       <i class="sync" id="sync" title="Sincronizado"></i>
       <button class="iconbtn" id="bRefresh" title="Actualizar"><svg class="ico"><use href="#i-refresh"/></svg></button>
     </div>
 
+    <div id="gesSide"></div>
     <button class="empbtn" id="bEmp"><span class="ei"><img src="iconos/empresa.png" alt=""></span><span class="et"><b>Documentación de la empresa</b><small id="eSub">DNI, licencias, modelos censales… siempre a mano</small></span><svg class="ico ea"><use href="#i-right"/></svg></button>
 
     <div class="hero glass">
@@ -553,6 +615,7 @@ body.cliente .file .fn a{cursor:pointer}
 
   <main class="main">
     <div id="gesAviso" hidden></div>
+    <section id="gesMain"></section>
     <div class="head-main">
       <div><h2 id="hTitle">—</h2><p id="hSub"></p></div>
     </div>
@@ -878,7 +941,9 @@ async function entra(j){
   $('#brandSub').textContent = S.panel ? S.nombre : 'FuturMovil';
   $('#comoBar').hidden = !j.como; if (j.como) $('#comoNom').textContent = S.nombre;
   $('#login').hidden = true; $('#app').hidden = false;
-  loadTri(S.tri);
+  S.modoGes = S.clase === 'gestor' && S.rol === 'admin';
+  document.body.classList.toggle('modoges', S.modoGes);
+  if (S.modoGes) gesDash(); else loadTri(S.tri);
   // Al entrar como admin se propone eliminar lo caducado; nunca se borra sin tu confirmación.
   if (S.rol === 'admin' && !S.panel) setTimeout(() => revisaCaducados(), 1500);
 }
@@ -1549,12 +1614,12 @@ function pintaGes(){
   else if (g.clientes && g.creditos < g.clientes){ c = 'warn'; t = `💡 El día 1 se descontarán <b>${plural(g.clientes, 'crédito', 'créditos')}</b> (uno por cliente) y tienes <b>${g.creditos}</b>. Recarga antes para que tus clientes no se queden sin acceso. <u>Comprar créditos</u>`; }
   el.className = c; el.innerHTML = t; el.hidden = !t;
 }
-$('#gesAviso').onclick = () => abrirClientes();
+$('#gesAviso').onclick = () => S.modoGes ? (GES && comprarForm()) : abrirClientes();
 $('#bCli').onclick = () => abrirClientes();
 function ajGes(){
   const el = $('#ajGes'), g = AJ.ges || S.ges; if (!el || !g) return;
-  el.innerHTML = `<h3>💼 Créditos y clientes</h3><div class="credbox"><div class="cn">${g.creditos}</div><div class="cl"><b>${plural(g.creditos, 'crédito disponible', 'créditos disponibles')}</b><br>${plural(g.clientes, 'cliente', 'clientes')} · 1 crédito (1 €) por cliente y mes</div></div><button type="button" class="btn primary" id="agCli" style="width:100%;justify-content:center">Abrir Mis clientes</button>`;
-  $('#agCli').onclick = () => { closeM(); abrirClientes(); };
+  el.innerHTML = `<h3>💼 Créditos y clientes</h3><div class="credbox"><div class="cn">${g.creditos}</div><div class="cl"><b>${plural(g.creditos, 'crédito disponible', 'créditos disponibles')}</b><br>${plural(g.clientes, 'cliente', 'clientes')} · 1 crédito (1 €) por cliente y mes</div></div><button type="button" class="btn primary" id="agCli" style="width:100%;justify-content:center">${S.modoGes ? 'Volver a mi panel' : 'Abrir Mis clientes'}</button>`;
+  $('#agCli').onclick = () => { closeM(); if (!S.modoGes) abrirClientes(); };
 }
 let GES = null;
 async function abrirClientes(){
@@ -1582,8 +1647,87 @@ function pintaClientes(){
     const c = cl.find(x => x.id === b.dataset.id); if (!c) return;
     if (b.dataset.gc === 'entrar'){ closeM(); verComo(c.id); }
     if (b.dataset.gc === 'editar') gesForm(c);
-    if (b.dataset.gc === 'borrar') confirmar('¿Eliminar a ' + c.nombre + ' para siempre?', 'Se borrarán su panel, su acceso, sus ' + c.tareas + ' tareas y sus ' + c.docs + ' documentos. No se puede deshacer y no se devuelve el crédito de este mes.', async () => { try{ await api('gesBorra', { id: c.id }); toast('Cliente eliminado'); abrirClientes(); }catch(e){ toast(e.message, 'err'); } }, 'Eliminar para siempre');
+    if (b.dataset.gc === 'borrar') confirmar('¿Eliminar a ' + c.nombre + ' para siempre?', 'Se borrarán su panel, su acceso, sus ' + c.tareas + ' tareas y sus ' + c.docs + ' documentos. No se puede deshacer y no se devuelve el crédito de este mes.', async () => { try{ await api('gesBorra', { id: c.id }); toast('Cliente eliminado'); gesRecarga(); }catch(e){ toast(e.message, 'err'); } }, 'Eliminar para siempre');
   });
+}
+/* ----- Panel de trabajo del gestor (su pantalla principal) ----- */
+function gesVolver(){ if (S.modoGes) closeM(); else pintaClientes(); }
+function gesRecarga(){ if (S.modoGes){ closeM(); gesDash(true); } else abrirClientes(); }
+let GFIL = '', GQ = '';
+const AVC = ['#7c5cff,#22d3ee', '#f472b6,#fb923c', '#34d399,#22d3ee', '#fbbf24,#f97316', '#60a5fa,#a78bfa', '#f43f5e,#a855f7'];
+const avCol = t => { let h = 0; for (const ch of String(t)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return AVC[h % AVC.length]; };
+const triNom = t => { const p = triParts(t); return p.q + 'º trimestre ' + p.y; };
+function haceCuanto(iso){
+  if (!iso) return 'Aún no ha entrado';
+  const d = Math.floor((Date.now() - new Date(iso)) / 864e5);
+  return d <= 0 ? 'Entró hoy' : d === 1 ? 'Entró ayer' : d < 30 ? 'Entró hace ' + d + ' días' : 'Entró el ' + fEs(iso);
+}
+async function gesDash(quiet){
+  const el = $('#gesMain');
+  if (!quiet || !GES) el.innerHTML = '<div class="skel" style="height:70px"></div><div class="gstats">' + '<div class="skel" style="height:90px"></div>'.repeat(4) + '</div><div class="skel" style="height:200px"></div>';
+  try{ GES = await api('gesLista', { tri: defaultTri() }); }
+  catch(e){ el.innerHTML = '<div class="gempty"><div class="ei">⚠️</div><h3>No se ha podido cargar</h3><p>' + esc(e.message) + '</p><button class="btn primary" onclick="gesDash()">Reintentar</button></div>'; return; }
+  S.ges = GES.ges; pintaGes(); pintaGesSide(); pintaDash();
+}
+function pintaGesSide(){
+  const g = GES.ges;
+  $('#gesSide').innerHTML = `<div class="gcred"><small>Saldo de créditos</small><div class="gn">${g.creditos}</div>
+    <div class="gs">${plural(g.clientes, 'cliente', 'clientes')} · 1 crédito por cliente y mes</div>
+    <button type="button" class="btn" id="gsComprar">🎟️ Comprar créditos</button>
+    <div class="gcod">Código de pago: <b id="gsCod" title="Copiar">${esc(g.codCred)}</b></div></div>`;
+  $('#gsComprar').onclick = () => comprarForm();
+  $('#gsCod').onclick = () => navigator.clipboard.writeText(g.codCred).then(() => toast('Código copiado'));
+}
+function pintaDash(){
+  const g = GES.ges, cl = GES.clientes, tri = GES.tri || defaultTri();
+  const prox = new Date(); prox.setMonth(prox.getMonth() + 1, 1);
+  const rev = cl.reduce((n, c) => n + (c.triRevisar || 0), 0), activos = cl.filter(c => c.ultimo && Date.now() - new Date(c.ultimo) < 30 * 864e5).length;
+  const puede = !g.faltaDesde && g.creditos >= 1;
+  const saludo = (() => { const h = new Date().getHours(); return h < 14 ? 'Buenos días' : h < 21 ? 'Buenas tardes' : 'Buenas noches'; })();
+  const lista = cl.filter(c => (!GQ || (c.nombre + ' ' + c.email + ' ' + c.telefono).toLowerCase().includes(GQ)) && (GFIL !== 'rev' || c.triRevisar > 0) && (GFIL !== 'inact' || !c.ultimo || Date.now() - new Date(c.ultimo) >= 30 * 864e5));
+  $('#gesMain').innerHTML = `
+    <div class="ghead"><div><h2>${saludo}, ${esc(S.nombre)}</h2><p>Panel de gestor · ${triNom(tri)} · ${plural(cl.length, 'cliente', 'clientes')}</p></div>
+      <button type="button" class="btn primary" id="gdNuevo" style="height:46px;padding:0 20px"${puede ? '' : ' title="Necesitas créditos"'}>＋ Nuevo cliente</button></div>
+    <div class="gstats">
+      <div class="gst"><small>Clientes</small><b>${cl.length}</b><span>${activos} activos este mes</span></div>
+      <div class="gst ${g.faltaDesde ? 'bad' : g.creditos < g.clientes ? 'warn' : 'ok'}"><small>Créditos</small><b>${g.creditos}</b><span>${g.faltaDesde ? 'Cuota pendiente' : g.creditos < g.clientes ? 'No llegan para el día 1' : 'Saldo suficiente'}</span></div>
+      <div class="gst"><small>Próximo cobro</small><b>${g.clientes}</b><span>créditos el ${fEs(prox.toISOString())}</span></div>
+      <div class="gst ${rev ? 'warn' : ''}"><small>Para revisar</small><b>${rev}</b><span>tareas listas de tus clientes</span></div>
+    </div>
+    ${cl.length ? `<div class="gtools"><label class="search"><svg class="ico"><use href="#i-search"/></svg><input id="gdQ" type="search" placeholder="Buscar cliente…" value="${esc(GQ)}"></label>
+      <div class="gfil" id="gdFil"><button type="button" data-f="" class="${GFIL ? '' : 'on'}">Todos</button><button type="button" data-f="rev" class="${GFIL === 'rev' ? 'on' : ''}">Para revisar</button><button type="button" data-f="inact" class="${GFIL === 'inact' ? 'on' : ''}">Sin actividad</button></div></div>
+    <div class="ggrid">${lista.map((c, i) => {
+      const pct = c.triTotal ? Math.round(c.triHechas / c.triTotal * 100) : 0;
+      return `<div class="gcli${g.bloqueado ? ' off' : ''}" data-cli="${esc(c.id)}" style="animation-delay:${Math.min(i, 12) * 40}ms">
+        <button type="button" class="gm" data-gmenu="${esc(c.id)}" title="Opciones">⋯</button>
+        <div class="gt"><div class="av" style="background:linear-gradient(135deg,${avCol(c.nombre)})">${esc((c.nombre || '?').charAt(0).toUpperCase())}</div><div><b>${esc(c.nombre)}</b><small>${esc(c.email)}${c.telefono ? ' · ' + esc(c.telefono) : ''}</small></div></div>
+        <div class="gbar"><i style="width:${pct}%"></i></div>
+        <div class="gpl"><span>${triNom(tri)}</span><span><b>${c.triHechas}/${c.triTotal}</b> tareas · ${pct}%</span></div>
+        <div class="gchips">${g.bloqueado ? '<span class="gchip mal">Bloqueado</span>' : ''}${c.triRevisar ? `<span class="gchip rev">● ${c.triRevisar} para revisar</span>` : c.triTotal && c.triHechas === c.triTotal ? '<span class="gchip ok">✓ Al día</span>' : ''}<span class="gchip">📎 ${plural(c.triDocs, 'documento', 'documentos')}</span><span class="gchip">${esc(haceCuanto(c.ultimo))}</span></div>
+        <div class="go"><span>Abrir su panel</span><span>→</span></div></div>`; }).join('') || '<div class="gempty" style="grid-column:1/-1"><div class="ei">🔍</div><h3>Ningún cliente coincide</h3><p>Prueba con otra búsqueda o quita el filtro.</p></div>'}</div>`
+    : `<div class="gempty"><div class="ei">👥</div><h3>Crea tu primer cliente</h3><p>Cada cliente tendrá su propio panel para subir sus facturas y documentos de cada trimestre.<br>Tú lo verás todo desde aquí.</p><button type="button" class="btn primary" id="gdNuevo2" style="padding:13px 22px">＋ Nuevo cliente</button></div>`}
+    ${GES.movs.length ? `<details class="gmovs"><summary>🎟️ Movimientos de créditos</summary>${GES.movs.map(m => `<div class="mov"><span>${esc(m.motivo)}<br><small style="color:var(--muted)">${esc(cuando(m.fecha))}</small></span><span style="text-align:right"><b class="${m.creditos > 0 ? 'mas' : 'men'}">${m.creditos > 0 ? '+' : ''}${m.creditos}</b><br><small style="color:var(--muted)">saldo ${m.saldo}</small></span></div>`).join('')}</details>` : ''}`;
+  const nuevo = () => puede ? gesForm() : (toast(g.faltaDesde ? 'Tienes la cuota del mes pendiente: recarga créditos' : 'Necesitas al menos 1 crédito para crear un cliente', 'err'), comprarForm());
+  $('#gdNuevo').onclick = nuevo; const n2 = $('#gdNuevo2'); if (n2) n2.onclick = nuevo;
+  const q = $('#gdQ'); if (q) q.oninput = () => { GQ = q.value.trim().toLowerCase(); const pos = q.selectionStart; pintaDash(); const q2 = $('#gdQ'); q2.focus(); q2.setSelectionRange(pos, pos); };
+  const f = $('#gdFil'); if (f) f.onclick = e => { const b = e.target.closest('button'); if (!b) return; GFIL = b.dataset.f; pintaDash(); };
+  $$('#gesMain [data-cli]').forEach(card => card.onclick = e => { if (e.target.closest('[data-gmenu]')) return; verComo(card.dataset.cli); });
+  $$('#gesMain [data-gmenu]').forEach(b => b.onclick = e => { e.stopPropagation(); gesMenu(b, cl.find(x => x.id === b.dataset.gmenu)); });
+}
+function gesMenu(btn, c){
+  const old = $('.gmenu'); if (old) old.remove(); if (!c) return;
+  const m = document.createElement('div'); m.className = 'gmenu';
+  m.innerHTML = '<button data-a="abrir">📂 Abrir su panel</button><button data-a="editar">✏️ Editar datos y contraseña</button>' + (c.email ? '<button data-a="mail">✉️ Escribirle un correo</button>' : '') + '<button data-a="borrar" class="dan">🗑️ Eliminar cliente</button>';
+  document.body.appendChild(m);
+  const r = btn.getBoundingClientRect(); m.style.top = Math.min(r.bottom + 6, innerHeight - m.offsetHeight - 10) + 'px'; m.style.left = Math.max(10, r.right - m.offsetWidth) + 'px';
+  const cerrar = () => { m.remove(); document.removeEventListener('click', cerrar, true); };
+  setTimeout(() => document.addEventListener('click', cerrar, true), 0);
+  m.onclick = e => { const b = e.target.closest('button'); if (!b) return; cerrar();
+    if (b.dataset.a === 'abrir') verComo(c.id);
+    if (b.dataset.a === 'editar') gesForm(c);
+    if (b.dataset.a === 'mail') location.href = 'mailto:' + c.email;
+    if (b.dataset.a === 'borrar') confirmar('¿Eliminar a ' + c.nombre + ' para siempre?', 'Se borrarán su panel, su acceso, sus ' + c.tareas + ' tareas y sus ' + c.docs + ' documentos. No se puede deshacer y no se devuelve el crédito de este mes.', async () => { try{ await api('gesBorra', { id: c.id }); toast('Cliente eliminado'); gesDash(true); }catch(e){ toast(e.message, 'err'); } }, 'Eliminar para siempre');
+  };
 }
 function gesForm(c){
   const nuevo = !c, g = GES.ges;
@@ -1597,13 +1741,13 @@ function gesForm(c){
     ${nuevo ? `<div class="kbox"><p class="kt" style="margin:0">🎟️ Se descontará <b>1 crédito</b> por este mes. Te quedarán <b>${g.creditos - 1}</b>.</p></div><label class="chk2"><input type="checkbox" id="gfAv" checked> Enviarle un correo con sus datos de acceso</label>` : ''}
     <div class="foot"><button class="btn" id="gfX">Volver</button><button class="btn primary" id="gfOk">${nuevo ? 'Crear cliente' : 'Guardar'}</button></div>`);
   $('#gfGen').onclick = () => { $('#gfC').value = claveAzar(); };
-  $('#gfX').onclick = () => pintaClientes();
+  $('#gfX').onclick = () => gesVolver();
   $('#gfOk').onclick = async () => {
     const b = $('#gfOk'); b.disabled = true; b.textContent = nuevo ? 'Creando…' : 'Guardando…';
     const d = { nombre: $('#gfN').value.trim(), email: $('#gfM').value.trim(), telefono: $('#gfT').value.trim(), clave: $('#gfC').value.trim() };
     try{
       if (nuevo) await api('gesCrear', Object.assign(d, { avisar: $('#gfAv').checked })); else await api('gesEditar', Object.assign({ id: c.id }, d));
-      toast(nuevo ? '👤 Cliente creado' : 'Cliente guardado'); abrirClientes();
+      toast(nuevo ? '👤 Cliente creado' : 'Cliente guardado'); gesRecarga();
     }catch(e){ toast(e.message, 'err'); b.disabled = false; b.textContent = nuevo ? 'Crear cliente' : 'Guardar'; }
   };
 }
@@ -1617,7 +1761,7 @@ function comprarForm(){
     <div class="foot"><button class="btn" id="cfX">Volver</button><button class="btn primary" id="cfOk">Continuar al pago</button></div>`);
   const n = () => Math.max(0, Math.floor(Number($('#cfN').value) || 0));
   $('#cfN').oninput = () => { $('#cfE').textContent = n() + ' €'; };
-  $('#cfX').onclick = () => pintaClientes();
+  $('#cfX').onclick = () => gesVolver();
   $('#cfOk').onclick = async () => {
     const b = $('#cfOk'); b.disabled = true;
     try{
@@ -1626,9 +1770,9 @@ function comprarForm(){
         <p class="sub">Paga con tarjeta en myPOS. Es importante que escribas tu código en el <b>motivo del pago</b>: así tus ${r.n} créditos se cargarán solos en unos minutos y te llegará un correo de confirmación.</p>
         <div class="kbox" style="text-align:center"><p class="kt">Tu código para el motivo del pago</p><div class="cod" id="cfCod" style="font-family:ui-monospace,monospace;font-size:22px;font-weight:800;letter-spacing:.08em;cursor:pointer">${esc(r.codigo)}</div><p class="kt" style="margin:8px 0 0">Toca el código para copiarlo</p></div>
         <a class="btn primary" href="${esc(r.url)}" target="_blank" rel="noopener" style="width:100%;padding:14px;justify-content:center">Pagar ${r.importe} € con myPOS</a>
-        <div class="foot"><button class="btn" id="cfV">Volver a Mis clientes</button></div>`);
+        <div class="foot"><button class="btn" id="cfV">${S.modoGes ? 'Listo' : 'Volver a Mis clientes'}</button></div>`);
       $('#cfCod').onclick = () => navigator.clipboard.writeText(r.codigo).then(() => toast('Código copiado'));
-      $('#cfV').onclick = () => abrirClientes();
+      $('#cfV').onclick = () => gesRecarga();
     }catch(e){ toast(e.message, 'err'); b.disabled = false; }
   };
 }
@@ -1796,7 +1940,7 @@ $('#q').addEventListener('input', e => { S.q = e.target.value; renderList(true);
 $('#qs').addEventListener('click', e => { const b = e.target.closest('.q'); if (b && b.dataset.t !== S.tri) loadTri(b.dataset.t); });
 $('#yPrev').onclick = () => { S.year--; render(); };
 $('#yNext').onclick = () => { S.year++; render(); };
-$('#bRefresh').onclick = e => { e.currentTarget.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(360deg)' }], { duration: 600 }); loadTri(S.tri, true).then(() => toast('Actualizado')); };
+$('#bRefresh').onclick = e => { e.currentTarget.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(360deg)' }], { duration: 600 }); (S.modoGes ? gesDash(true) : loadTri(S.tri, true)).then(() => toast('Actualizado')); };
 $('#bOut').onclick = () => confirmar('¿Cerrar sesión?', 'Tendrás que volver a entrar en este dispositivo.', () => salirSesion(), 'Salir');
 addEventListener('resize', movePill);
 if (document.fonts) document.fonts.ready.then(movePill);
