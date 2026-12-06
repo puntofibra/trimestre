@@ -231,11 +231,11 @@ body.cliente .file .fn a{cursor:pointer}
 .ghead h2{margin:0;font-size:28px;letter-spacing:-.02em}
 .ghead p{margin:4px 0 0;color:var(--muted);font-size:14px}
 .gstats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.gst{padding:14px 16px;border-radius:18px;background:var(--card);border:1px solid var(--line);animation:rise .6s var(--ease) both}
-.gst small{display:block;color:var(--muted);font-size:12px;font-weight:600}
-.gst b{display:block;font-size:26px;font-weight:800;margin-top:4px;line-height:1.1}
-.gst span{display:block;font-size:12px;color:var(--muted);margin-top:3px}
-.gst.ok b{color:#6ee7b7} .gst.warn b{color:#fde68a} .gst.bad b{color:#fca5a5}
+.gstat{padding:14px 16px;border-radius:18px;background:var(--card);border:1px solid var(--line);animation:rise .6s var(--ease) both}
+.gstat small{display:block;color:var(--muted);font-size:12px;font-weight:600}
+.gstat b{display:block;font-size:26px;font-weight:800;margin-top:4px;line-height:1.1}
+.gstat span{display:block;font-size:12px;color:var(--muted);margin-top:3px}
+.gstat.ok b{color:#6ee7b7} .gstat.warn b{color:#fde68a} .gstat.bad b{color:#fca5a5}
 .gtools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .gtools .search{flex:1;min-width:200px}
 .gfil{display:flex;gap:6px;flex-wrap:wrap}
@@ -1683,16 +1683,16 @@ function pintaDash(){
   const prox = new Date(); prox.setMonth(prox.getMonth() + 1, 1);
   const rev = cl.reduce((n, c) => n + (c.triRevisar || 0), 0), activos = cl.filter(c => c.ultimo && Date.now() - new Date(c.ultimo) < 30 * 864e5).length;
   const puede = !g.faltaDesde && g.creditos >= 1;
-  const saludo = (() => { const h = new Date().getHours(); return h < 14 ? 'Buenos días' : h < 21 ? 'Buenas tardes' : 'Buenas noches'; })();
+  const saludo = (() => { const h = new Date().getHours(); return h < 6 ? 'Buenas noches' : h < 14 ? 'Buenos días' : h < 21 ? 'Buenas tardes' : 'Buenas noches'; })();
   const lista = cl.filter(c => (!GQ || (c.nombre + ' ' + c.email + ' ' + c.telefono).toLowerCase().includes(GQ)) && (GFIL !== 'rev' || c.triRevisar > 0) && (GFIL !== 'inact' || !c.ultimo || Date.now() - new Date(c.ultimo) >= 30 * 864e5));
   $('#gesMain').innerHTML = `
     <div class="ghead"><div><h2>${saludo}, ${esc(S.nombre)}</h2><p>Panel de gestor · ${triNom(tri)} · ${plural(cl.length, 'cliente', 'clientes')}</p></div>
       <button type="button" class="btn primary" id="gdNuevo" style="height:46px;padding:0 20px"${puede ? '' : ' title="Necesitas créditos"'}>＋ Nuevo cliente</button></div>
     <div class="gstats">
-      <div class="gst"><small>Clientes</small><b>${cl.length}</b><span>${activos} activos este mes</span></div>
-      <div class="gst ${g.faltaDesde ? 'bad' : g.creditos < g.clientes ? 'warn' : 'ok'}"><small>Créditos</small><b>${g.creditos}</b><span>${g.faltaDesde ? 'Cuota pendiente' : g.creditos < g.clientes ? 'No llegan para el día 1' : 'Saldo suficiente'}</span></div>
-      <div class="gst"><small>Próximo cobro</small><b>${g.clientes}</b><span>créditos el ${fEs(prox.toISOString())}</span></div>
-      <div class="gst ${rev ? 'warn' : ''}"><small>Para revisar</small><b>${rev}</b><span>tareas listas de tus clientes</span></div>
+      <div class="gstat"><small>Clientes</small><b>${cl.length}</b><span>${activos} activos este mes</span></div>
+      <div class="gstat ${g.faltaDesde ? 'bad' : g.creditos < g.clientes ? 'warn' : 'ok'}"><small>Créditos</small><b>${g.creditos}</b><span>${g.faltaDesde ? 'Cuota pendiente' : g.creditos < g.clientes ? 'No llegan para el día 1' : 'Saldo suficiente'}</span></div>
+      <div class="gstat"><small>Próximo cobro</small><b>${g.clientes}</b><span>créditos el ${fEs(prox.toISOString())}</span></div>
+      <div class="gstat ${rev ? 'warn' : ''}"><small>Para revisar</small><b>${rev}</b><span>tareas listas de tus clientes</span></div>
     </div>
     ${cl.length ? `<div class="gtools"><label class="search"><svg class="ico"><use href="#i-search"/></svg><input id="gdQ" type="search" placeholder="Buscar cliente…" value="${esc(GQ)}"></label>
       <div class="gfil" id="gdFil"><button type="button" data-f="" class="${GFIL ? '' : 'on'}">Todos</button><button type="button" data-f="rev" class="${GFIL === 'rev' ? 'on' : ''}">Para revisar</button><button type="button" data-f="inact" class="${GFIL === 'inact' ? 'on' : ''}">Sin actividad</button></div></div>
