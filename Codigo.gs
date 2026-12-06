@@ -15,13 +15,17 @@ const SHEET_ID = '1lQwinJ1teQQx1Hf3VveZiaagdeJ40w-q9TiP1nXdViE';
 const H_TAREAS = ['id', 'trimestre', 'titulo', 'notas', 'icono', 'hecho', 'fechaHecho', 'orden', 'creado', 'gestor', 'fechaGestor', 'panel'];
 const H_ARCH = ['id', 'tareaId', 'trimestre', 'nombre', 'fileId', 'url', 'mime', 'size', 'fecha', 'panel'];
 const H_ACC = ['fecha', 'quien', 'accion', 'detalle', 'dispositivo', 'panel'];
-const H_PAN = ['id', 'nombre', 'email', 'telefono', 'clave', 'emailGestor', 'claveGestor', 'licencia', 'tipo', 'precio', 'descuento', 'estado', 'creado', 'vence', 'licEst'];
+const H_PAN = ['id', 'nombre', 'email', 'telefono', 'clave', 'emailGestor', 'claveGestor', 'licencia', 'tipo', 'precio', 'descuento', 'estado', 'creado', 'vence', 'licEst', 'clase', 'padre', 'creditos', 'codCred', 'faltaDesde', 'aviso'];
+const H_CRED = ['fecha', 'panel', 'creditos', 'motivo', 'pago', 'saldo'];
+const MYPOS_TAG = 'futurmovil';
+const DIA = 86400000, CARENCIA_DIAS = 3, BORRAR_DIAS = 90;
 const H_SES = ['hash', 'rol', 'panel', 'expira', 'creado'];
 const APP_URL = 'https://puntofibra.github.io/trimestre/';
 const AJ_GESTOR_MAIL = 'Correo del gestor', AJ_MAIL = 'Mi correo';
 const PRUEBA_DIAS = 15;
 let _P = '';      // subpanel de la petición ('' = tu panel principal)
 let _COMO = false; // tú, viendo un subpanel desde tus Ajustes
+let _GES = '';     // un gestor, viendo el panel de uno de sus clientes
 const AJ_ADMIN = 'Mi contraseña', AJ_GESTOR = 'Contraseña del gestor';
 
 /* ---------- Entrada ---------- */
@@ -40,11 +44,16 @@ function doPost(e) {
     }
     const q = sesionDe_(req.token);
     if (!q) return out_({ ok: false, error: 'SESION', msg: 'Tu sesión ha caducado. Vuelve a entrar' });
-    let rol = q.rol; _P = q.panel || ''; _COMO = false;
+    let rol = q.rol; _P = q.panel || ''; _COMO = false; _GES = '';
     // Tú puedes entrar en cualquier subpanel desde Ajustes, para verlo como lo ve el cliente
     if (rol === 'admin' && !_P && req.como) {
       if (!panel_(req.como)) return out_({ ok: false, error: 'Ese subpanel ya no existe' });
       _P = String(req.como); _COMO = true;
+    } else if (rol === 'admin' && _P && req.como) {
+      // Un gestor solo puede entrar en los paneles de sus propios clientes
+      const g = panel_(_P), c = panel_(req.como);
+      if (!esGestor_(g) || !c || String(c.padre) !== String(g.id)) return out_({ ok: false, error: 'Ese cliente no es tuyo' });
+      _GES = _P; _P = String(req.como); _COMO = true;
     }
     req._rol = rol;
     const fn = ACCIONES[req.accion];
@@ -57,9 +66,16 @@ function doPost(e) {
       const p = panel_(_P);
       if (!p) return out_({ ok: false, error: 'SESION', msg: 'Este panel ya no existe' });
       if (p.estado === 'suspendido') return out_({ ok: false, error: 'SUSP' });
+      if (p.padre) { const g = panel_(p.padre); if (!g || gesBloqueado_(g)) return out_({ ok: false, error: 'GESTOR', gestor: g ? g.nombre : '', mail: g ? String(g.email || '') : '', tel: g ? String(g.telefono || '') : '' }); }
+      // Acciones del gestor: solo en un panel de gestor
+      if (ACC_GESTOR.indexOf(req.accion) >= 0 && !esGestor_(p)) return out_({ ok: false, error: 'No disponible en este panel' });
+    }
+    if (ACC_GESTOR.indexOf(req.accion) >= 0 && !esGestor_(panel_(_P))) return out_({ ok: false, error: 'No disponible en este panel' });
+    if (_P && !_COMO) {
+      const p = panel_(_P);
       if (req.accion !== 'licEstado') { const lic = licExige_(p); if (lic) return out_(lic); }
     }
-    const lectura = ['datos', 'ajustesVer', 'panLista', 'yo', 'totpEstado', 'llaves'].indexOf(req.accion) >= 0;
+    const lectura = ['datos', 'ajustesVer', 'panLista', 'yo', 'totpEstado', 'llaves', 'gesLista', 'gesComprar'].indexOf(req.accion) >= 0;
     if (lectura) return out_(fn(req));
     const lock = LockService.getScriptLock();
     lock.waitLock(20000);
@@ -70,15 +86,16 @@ function doPost(e) {
 }
 
 const GESTOR_PUEDE = ['yo', 'salir', 'datos', 'subir', 'gestor', 'descargar', 'licEstado'];
-const SOLO_PRINCIPAL = ['carpeta', 'panLista', 'panCrear', 'panEditar', 'panEstado', 'panBorra', 'panLicPide', 'panLicPon', 'licVincula', 'totpEstado', 'totpEmpezar', 'totpConfirmar', 'totpQuitar', 'llaves', 'llaveBorrar', 'llaveAnadir'];
-const PUBLICAS = { login: login_, olvido: olvido_, reset: reset_, llaveNfc: llaveNfc_, llavePar: llavePar_, llaveParLeer: llaveParLeer_, llaveEstado: llaveEstado_ };
+const SOLO_PRINCIPAL = ['carpeta', 'panLista', 'panCrear', 'panEditar', 'panEstado', 'panBorra', 'panCreditos', 'panLicPide', 'panLicPon', 'licVincula', 'totpEstado', 'totpEmpezar', 'totpConfirmar', 'totpQuitar', 'llaves', 'llaveBorrar', 'llaveAnadir'];
+const ACC_GESTOR = ['gesLista', 'gesCrear', 'gesEditar', 'gesBorra', 'gesComprar'];
+const PUBLICAS = { credPago: credPago_, login: login_, olvido: olvido_, reset: reset_, llaveNfc: llaveNfc_, llavePar: llavePar_, llaveParLeer: llaveParLeer_, llaveEstado: llaveEstado_ };
 
 const ACCIONES = {
   descargar: descargar_,
   yo: (r) => {
     if (r.registrar && !_COMO) log_(r, 'Entrada', '');
     const p = _P ? panel_(_P) : null;
-    return { ok: true, rol: r._rol, panel: _P, como: _COMO, nombre: p ? p.nombre : '' };
+    return Object.assign({ ok: true, rol: r._rol, panel: _P, como: _COMO, nombre: p ? p.nombre : '' }, panInfo_(p));
   },
   salir: (r) => { borraSesion_(r.token); return { ok: true }; },
   totpEstado: () => ({ ok: true, activo: !!PropertiesService.getScriptProperties().getProperty('TOTP') }),
@@ -94,6 +111,12 @@ const ACCIONES = {
   panEditar: panEditar_,
   panEstado: panEstado_,
   panBorra: panBorra_,
+  panCreditos: panCreditos_,
+  gesLista: gesLista_,
+  gesCrear: gesCrear_,
+  gesEditar: gesEditar_,
+  gesBorra: gesBorra_,
+  gesComprar: gesComprar_,
   panLicPide: panLicPide_,
   panLicPon: panLicPon_,
   licVincula: licVincula_,
@@ -183,7 +206,7 @@ function limpiaSesiones_() {
 }
 function respuestaEntrar_(rol, panel) {
   const p = panel ? panel_(panel) : null;
-  return { token: nuevaSesion_(rol, panel), rol: rol, panel: String(panel || ''), nombre: p ? p.nombre : '' };
+  return Object.assign({ token: nuevaSesion_(rol, panel), rol: rol, panel: String(panel || ''), nombre: p ? p.nombre : '' }, panInfo_(p));
 }
 
 /* ---------------- entrar ---------------- */
@@ -363,13 +386,15 @@ function ajustesVer_(r) {
     .map(f => ({ fecha: f[0] instanceof Date ? f[0].toISOString() : String(f[0]), quien: f[1], accion: f[2], detalle: f[3], dispositivo: f[4] }));
   if (_P) {
     const p = panel_(_P);
-    return { ok: true, panel: _P, nombre: p.nombre, email: p.email || '', admin: String(p.clave || ''), gestorMail: p.emailGestor || '', gestor: String(p.claveGestor || ''), registro: registro, licencia: licInfo_(p) };
+    return Object.assign({ ok: true, panel: _P, nombre: p.nombre, email: p.email || '', admin: String(p.clave || ''), gestorMail: p.emailGestor || '', gestor: String(p.claveGestor || ''), registro: registro, licencia: licInfo_(p) }, panInfo_(p));
   }
   const aj = ajustes_();
   return { ok: true, email: aj.mail, admin: aj.admin || (clavesAntiguas_()[0] || ''), gestorMail: aj.gestorMail, gestor: aj.gestor, registro: registro };
 }
 
 function ajustesGuardar_(r) {
+  const pq = _P ? panel_(_P) : null, unaSola = !!(pq && (esGestor_(pq) || pq.padre));
+  if (unaSola) { r.gestor = ''; r.gestorMail = ''; }
   const admin = String(r.admin || '').trim(), gestor = String(r.gestor || '').trim();
   const gMail = String(r.gestorMail || '').trim() ? mail_(r.gestorMail) : '';
   if (gestor && gestor === admin) throw new Error('Las dos contraseñas tienen que ser distintas');
@@ -410,7 +435,7 @@ function ajustesGuardar_(r) {
 /** Apunta en la pestaña "Accesos" quién hizo qué. */
 function log_(r, accion, detalle) {
   try {
-    hoja_('Accesos', H_ACC).appendRow([new Date(), _COMO ? 'Soporte FuturMovil' : r._rol === 'gestor' ? 'Gestor' : 'Yo', accion, String(detalle || '').slice(0, 300), String(r.disp || '').slice(0, 80), _P]);
+    hoja_('Accesos', H_ACC).appendRow([new Date(), _COMO ? (_GES ? 'Tu gestor' : 'Soporte FuturMovil') : r._rol === 'gestor' ? 'Gestor' : 'Yo', accion, String(detalle || '').slice(0, 300), String(r.disp || '').slice(0, 80), _P]);
   } catch (e) {}
 }
 
@@ -681,10 +706,13 @@ function panPub_(p) {
   const docs = filas_('Archivos', H_ARCH).filter(a => String(a.panel || '') === String(p.id)).length;
   return { id: String(p.id), nombre: p.nombre, email: p.email || '', telefono: String(p.telefono || ''), clave: String(p.clave || ''), gestor: p.emailGestor || '',
            licencia: String(p.licencia || ''), tipo: p.tipo || '', precio: String(p.precio || ''), descuento: String(p.descuento || ''), estado: p.estado || 'activo',
-           creado: p.creado instanceof Date ? p.creado.toISOString() : String(p.creado || ''), licEstado: o.estado || p.licEst || '', vence: o.vence || p.vence || '', tareas: tareas, docs: docs };
+           creado: p.creado instanceof Date ? p.creado.toISOString() : String(p.creado || ''), licEstado: o.estado || p.licEst || '', vence: o.vence || p.vence || '', tareas: tareas, docs: docs,
+           clase: p.clase || '', padre: String(p.padre || ''), creditos: Number(p.creditos || 0), codCred: String(p.codCred || ''), faltaDesde: fIso_(p.faltaDesde),
+           clientes: esGestor_(p) ? clientesDe_(p.id).length : 0 };
 }
 function panLista_() { return { ok: true, paneles: paneles_().map(panPub_), vinculada: !!licKey_() }; }
-function panCrear_(r) {
+function panCrear_(r) { return panNuevo_(r, r.clase === 'gestor' ? { clase: 'gestor' } : {}); }
+function panNuevo_(r, extra) {
   const nombre = String(r.nombre || '').trim().replace(/\s+/g, ' ').slice(0, 50);
   if (nombre.length < 2) throw new Error('Escribe el nombre del cliente o de la empresa');
   const clave = String(r.clave || '').trim(), mail = mail_(r.email);
@@ -694,13 +722,21 @@ function panCrear_(r) {
   while (panel_(id)) id = base + (n++);
   const p = { id: id, nombre: nombre, email: mail, telefono: String(r.telefono || '').trim(), clave: clave, emailGestor: '', claveGestor: '', licencia: '',
               tipo: r.tipo === 'vitalicia' ? 'vitalicia' : 'mensual', precio: String(r.precio || ''), descuento: String(r.descuento || ''), estado: 'activo', creado: new Date() };
+  Object.assign(p, extra || {});
+  if (p.clase === 'gestor') { p.tipo = ''; p.precio = ''; p.descuento = ''; p.creditos = 0; p.codCred = codCredNuevo_(); }
+  if (p.padre) { p.tipo = ''; p.precio = ''; p.descuento = ''; }
   guardaPanel_(p);
-  log_(r, 'Subpaneles', 'Creó el subpanel ' + nombre);
-  if (r.avisar) correo_(mail, 'Tu panel de Trimestres IVA ya está listo', 'Hola, ya tienes tu panel de <b>' + String(nombre).replace(/[<>&]/g, '') + '</b> para reunir la documentación de tus trimestres de IVA y compartirla con tu gestor.<br><br>Correo: <b>' + mail + '</b><br>Contraseña: <b style="font-family:monospace;font-size:17px">' + clave + '</b><br><br>Puedes cambiarla en <b>Ajustes</b>, y desde ahí también darle acceso a tu gestor.' + (p.tipo === 'vitalicia' ? '' : '<br><br>Tienes <b>' + PRUEBA_DIAS + ' días de prueba gratis</b>.'));
+  log_(r, 'Subpaneles', (p.padre ? 'Creó el cliente ' : p.clase === 'gestor' ? 'Creó el panel de gestor ' : 'Creó el subpanel ') + nombre);
+  if (r.avisar && p.clase === 'gestor') correo_(mail, 'Tu panel de gestor de Trimestres IVA ya está listo', 'Hola, ya tienes tu panel de gestor <b>' + String(nombre).replace(/[<>&]/g, '') + '</b>. Desde él puedes crear los paneles de tus clientes para que te preparen su documentación trimestral.<br><br>Correo: <b>' + mail + '</b><br>Contraseña: <b style="font-family:monospace;font-size:17px">' + clave + '</b><br><br>Cada cliente consume <b>1 crédito al mes</b> (1 crédito = 1 €). Compra créditos desde <b>Mis clientes</b> y escribe en el motivo del pago tu código <b>' + p.codCred + '</b>: se cargarán solos en unos minutos.');
+  else if (r.avisar && p.padre) correo_(mail, 'Tu panel de Trimestres IVA ya está listo', 'Hola, tu gestor ha creado tu panel de <b>' + String(nombre).replace(/[<>&]/g, '') + '</b> para que reúnas la documentación de tus trimestres de IVA.<br><br>Correo: <b>' + mail + '</b><br>Contraseña: <b style="font-family:monospace;font-size:17px">' + clave + '</b><br><br>Puedes cambiarla en <b>Ajustes</b>.');
+  else if (r.avisar) correo_(mail, 'Tu panel de Trimestres IVA ya está listo', 'Hola, ya tienes tu panel de <b>' + String(nombre).replace(/[<>&]/g, '') + '</b> para reunir la documentación de tus trimestres de IVA y compartirla con tu gestor.<br><br>Correo: <b>' + mail + '</b><br>Contraseña: <b style="font-family:monospace;font-size:17px">' + clave + '</b><br><br>Puedes cambiarla en <b>Ajustes</b>, y desde ahí también darle acceso a tu gestor.' + (p.tipo === 'vitalicia' ? '' : '<br><br>Tienes <b>' + PRUEBA_DIAS + ' días de prueba gratis</b>.'));
   return { ok: true, item: panPub_(p) };
 }
 function panEditar_(r) {
   const p = panel_(r.id); if (!p) throw new Error('Subpanel no encontrado');
+  return panCambia_(p, r);
+}
+function panCambia_(p, r) {
   if (r.nombre !== undefined) { const n = String(r.nombre).trim().replace(/\s+/g, ' ').slice(0, 50); if (n.length < 2) throw new Error('Escribe el nombre'); p.nombre = n; }
   if (r.email !== undefined) { const m = mail_(r.email); if (mailUsado_(m, 'admin', p.id)) throw new Error('Ese correo ya lo usa otra cuenta'); p.email = m; }
   if (r.telefono !== undefined) p.telefono = String(r.telefono).trim();
@@ -785,7 +821,11 @@ function panLicPon_(r) {
 function panBorra_(r) {
   const p = panel_(r.id); if (!p) throw new Error('Subpanel no encontrado');
   // Con r.auto, el navegador ya ha consultado Licencias y ha dejado el vencimiento al día: exige 90 días.
-  if (r.auto && !(p.vence && Date.now() - new Date(p.vence).getTime() >= 90 * 86400000)) throw new Error('La licencia todavía no lleva 90 días vencida');
+  if (r.auto) {
+    const ok = esGestor_(p) ? !!(p.faltaDesde && Date.now() - new Date(p.faltaDesde).getTime() >= (CARENCIA_DIAS + BORRAR_DIAS) * DIA)
+                            : !!(p.vence && Date.now() - new Date(p.vence).getTime() >= BORRAR_DIAS * DIA);
+    if (!ok) throw new Error(esGestor_(p) ? 'Ese gestor todavía no lleva 90 días sin recargar' : 'La licencia todavía no lleva 90 días vencida');
+  }
   const nombre = p.nombre;
   borraPanel_(p);
   log_(r, 'Subpaneles', 'Eliminó el subpanel ' + nombre + ' y todos sus datos');
@@ -793,6 +833,8 @@ function panBorra_(r) {
 }
 function borraPanel_(p) {
   const id = String(p.id);
+  if (esGestor_(p)) clientesDe_(id).forEach(borraPanel_);
+  if (esGestor_(p)) borraFilasPanel_('Creditos', H_CRED, id);
   borraFilasPanel_('Tareas', H_TAREAS, id);
   borraFilasPanel_('Archivos', H_ARCH, id);
   borraFilasPanel_('Accesos', H_ACC, id);
@@ -816,6 +858,15 @@ function borraFilasPanel_(nombre, cab, id, col) {
  *  el borrado lo confirma el navegador consultando la app de Licencias. */
 function limpiaSubpaneles_() {
   const hoy = Date.now();
+  paneles_().filter(esGestor_).forEach(g => {
+    if (!g.faltaDesde || String(g.aviso) === '2') return;
+    if (hoy - new Date(g.faltaDesde).getTime() >= CARENCIA_DIAS * DIA) {
+      g.aviso = '2'; guardaPanel_(g);
+      correo_(g.email, 'Tus clientes no pueden entrar: recarga créditos', 'Hola, han pasado los ' + CARENCIA_DIAS + ' días de margen y tu saldo no cubre la cuota de este mes, así que <b>tus clientes ya no pueden entrar en sus paneles</b>. Sus documentos siguen guardados.<br><br>' + credTexto_(g) + '<br><br>En cuanto recargues, sus paneles vuelven a funcionar solos.');
+    }
+  });
+  const gs = paneles_().filter(g => esGestor_(g) && g.faltaDesde && hoy - new Date(g.faltaDesde).getTime() >= (CARENCIA_DIAS + BORRAR_DIAS) * DIA);
+  if (gs.length) correo_(Session.getEffectiveUser().getEmail(), 'Gestores pendientes de revisar', 'Estos gestores llevan 90 días sin recargar créditos:<ul>' + gs.map(g => '<li>' + String(g.nombre).replace(/[<>&]/g, '') + ' (' + clientesDe_(g.id).length + ' clientes)</li>').join('') + '</ul>Entra en tu panel para decidir si los eliminas.');
   const lista = paneles_().filter(p => p.licencia && p.tipo !== 'vitalicia' && p.vence && hoy - new Date(p.vence).getTime() >= 90 * 86400000);
   if (!lista.length) return;
   const nombres = lista.map(p => '<li>' + String(p.nombre).replace(/[<>&]/g, '') + ' (' + p.licencia + ')</li>').join('');
@@ -826,6 +877,123 @@ function limpiaSubpaneles_() {
 function instalaLimpieza() {
   ScriptApp.getProjectTriggers().forEach(t => { if (t.getHandlerFunction() === 'limpiaSubpaneles_') ScriptApp.deleteTrigger(t); });
   ScriptApp.newTrigger('limpiaSubpaneles_').timeBased().everyDays(1).atHour(3).create();
+  ScriptApp.getProjectTriggers().forEach(t => { if (t.getHandlerFunction() === 'cobraCreditos_') ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('cobraCreditos_').timeBased().onMonthDay(1).atHour(1).create();
+}
+
+/* =====================================================================
+   PANELES DE GESTOR · funcionan con créditos prepagados (1 crédito = 1 € = 1 cliente un mes)
+   - Crear un cliente gasta 1 crédito (paga el mes en curso).
+   - El día 1 de cada mes se descuenta 1 crédito por cliente. Si no llega: 3 días de margen,
+     cartel y correo; después sus clientes se bloquean (su panel sigue funcionando).
+   - Los créditos se compran con myPOS: el programa de Licencias lee el pago y lo manda aquí firmado.
+   ===================================================================== */
+function esGestor_(p) { return !!(p && p.clase === 'gestor'); }
+function clientesDe_(gid) { return paneles_().filter(p => String(p.padre || '') === String(gid)); }
+function fIso_(v) { if (!v) return ''; const d = v instanceof Date ? v : new Date(v); return isNaN(d) ? '' : d.toISOString(); }
+function gesBloqueado_(g) { return g.estado === 'suspendido' || !!(g.faltaDesde && Date.now() - new Date(g.faltaDesde).getTime() >= CARENCIA_DIAS * DIA); }
+function codCredNuevo_() {
+  const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', usados = paneles_().map(p => String(p.codCred || ''));
+  let c; do { c = 'TRI-'; for (let i = 0; i < 6; i++) c += a.charAt(Math.floor(Math.random() * a.length)); } while (usados.indexOf(c) >= 0);
+  return c;
+}
+function mesNombre_(d) { return MESES[d.getMonth()].toLowerCase() + ' ' + d.getFullYear(); }
+/** Estado de un gestor tal y como lo ve la app. */
+function gesInfo_(g) {
+  const n = clientesDe_(g.id).length, cr = Number(g.creditos || 0), fd = fIso_(g.faltaDesde);
+  return { creditos: cr, clientes: n, codCred: String(g.codCred || ''), faltaDesde: fd, falta: fd ? Math.max(0, n - cr) : 0,
+           bloqueo: fd ? new Date(new Date(fd).getTime() + CARENCIA_DIAS * DIA).toISOString() : '', bloqueado: gesBloqueado_(g), tag: MYPOS_TAG };
+}
+function panInfo_(p) {
+  if (!p) return {};
+  return { clase: p.clase || '', padre: String(p.padre || ''), ges: esGestor_(p) ? gesInfo_(p) : null };
+}
+function credTexto_(g) {
+  const i = gesInfo_(g);
+  return 'Tienes <b>' + i.clientes + ' cliente' + (i.clientes === 1 ? '' : 's') + '</b> y <b>' + i.creditos + ' crédito' + (i.creditos === 1 ? '' : 's') + '</b>. Te falta' + (i.falta === 1 ? '' : 'n') + ' <b>' + Math.max(1, i.falta) + '</b>.<br>Compra créditos desde <b>Mis clientes</b> (1 crédito = 1 €) y escribe en el motivo del pago tu código <b>' + i.codCred + '</b>.';
+}
+/** Suma (o resta) créditos y lo apunta en la pestaña «Creditos». */
+function credMov_(g, n, motivo, pago) {
+  g.creditos = Number(g.creditos || 0) + n; guardaPanel_(g);
+  hoja_('Creditos', H_CRED).appendRow([new Date(), String(g.id), n, String(motivo || '').slice(0, 200), String(pago || ''), g.creditos]);
+}
+/** Si debía la cuota del mes y ya le llega, la cobra y desbloquea a sus clientes. */
+function cobraPendiente_(g) {
+  if (!g.faltaDesde) return false;
+  const n = clientesDe_(g.id).length;
+  if (Number(g.creditos || 0) < n) return false;
+  g.faltaDesde = ''; g.aviso = '';
+  if (n) credMov_(g, -n, 'Cuota de ' + mesNombre_(new Date()) + ' · ' + n + ' cliente' + (n === 1 ? '' : 's')); else guardaPanel_(g);
+  return true;
+}
+/** Disparador del día 1 de cada mes. */
+function cobraCreditos_() {
+  const lk = LockService.getScriptLock(); lk.waitLock(30000);
+  try {
+    paneles_().filter(esGestor_).forEach(g => {
+      if (g.estado === 'suspendido' || g.faltaDesde) return;   // si ya debía, sigue debiendo una sola cuota
+      const n = clientesDe_(g.id).length; if (!n) return;
+      if (Number(g.creditos || 0) >= n) { credMov_(g, -n, 'Cuota de ' + mesNombre_(new Date()) + ' · ' + n + ' cliente' + (n === 1 ? '' : 's')); return; }
+      g.faltaDesde = new Date().toISOString(); g.aviso = '1'; guardaPanel_(g);
+      const lim = new Date(Date.now() + CARENCIA_DIAS * DIA);
+      correo_(g.email, 'Te faltan créditos para la cuota de este mes', 'Hola, hoy se renovaba la cuota de tus clientes y <b>tu saldo no llega</b>.<br><br>' + credTexto_(g) + '<br><br>Tienes <b>' + CARENCIA_DIAS + ' días</b>, hasta el <b>' + Utilities.formatDate(lim, Session.getScriptTimeZone(), 'dd/MM/yyyy') + '</b>, para recargar. Si no, tus clientes no podrán entrar en sus paneles hasta que recargues.');
+    });
+  } finally { lk.releaseLock(); }
+}
+/** Pago de créditos que manda el programa de Licencias (firmado con la clave del vínculo). */
+function credPago_(r) {
+  const k = licKey_(), cod = String(r.codigo || '').toUpperCase(), imp = Number(r.importe), pago = String(r.pago || ''), ts = Number(r.ts);
+  if (!k || !r.firma || hmac_(k, ['cred', cod, String(r.importe), pago, String(r.ts)].join('|')) !== String(r.firma)) throw new Error('Firma no válida');
+  if (!(Math.abs(Date.now() - ts) < 3600000)) throw new Error('Petición caducada');
+  if (!pago) throw new Error('Falta el pago');
+  const g = paneles_().find(p => esGestor_(p) && String(p.codCred || '').toUpperCase() === cod);
+  if (!g) return { encontrado: false };
+  if (filas_('Creditos', H_CRED).some(x => String(x.pago) === pago)) return { encontrado: true, ya: true, gestor: g.nombre };
+  const n = Math.floor(imp + 1e-9); if (!(n >= 1)) throw new Error('Importe no válido');
+  credMov_(g, n, 'Compra por myPOS · ' + imp + ' €', pago);
+  const desbloquea = cobraPendiente_(g);
+  correo_(g.email, 'Hemos recibido tu pago: +' + n + ' créditos', 'Hola, ya tienes <b>' + n + ' crédito' + (n === 1 ? '' : 's') + '</b> más. Tu saldo es de <b>' + Number(g.creditos || 0) + '</b>.' + (desbloquea ? '<br><br>Hemos cobrado la cuota pendiente y <b>tus clientes ya pueden volver a entrar</b>.' : ''));
+  _P = String(g.id); log_({ _rol: 'admin' }, 'Créditos', 'Compró ' + n + ' créditos por myPOS'); _P = '';
+  return { encontrado: true, creditos: n, gestor: g.nombre };
+}
+/** Tú, desde Ajustes: sumar o quitar créditos a mano (p. ej. si te paga en efectivo). */
+function panCreditos_(r) {
+  const g = panel_(r.id); if (!esGestor_(g)) throw new Error('Ese panel no es de gestor');
+  const n = Math.round(Number(r.n)); if (!n) throw new Error('Pon cuántos créditos');
+  if (Number(g.creditos || 0) + n < 0) throw new Error('El saldo no puede quedar en negativo');
+  credMov_(g, n, String(r.motivo || (n > 0 ? 'Recarga manual' : 'Ajuste manual')));
+  if (n > 0) cobraPendiente_(g);
+  log_(r, 'Subpaneles', (n > 0 ? 'Sumó ' : 'Quitó ') + Math.abs(n) + ' créditos a ' + g.nombre);
+  return { ok: true, item: panPub_(g) };
+}
+/* ---- lo que hace el gestor en su panel ---- */
+function gesYo_() { const g = panel_(_P); if (!esGestor_(g)) throw new Error('No disponible en este panel'); return g; }
+function miCliente_(id) { const c = panel_(id); if (!c || String(c.padre) !== String(_P)) throw new Error('Cliente no encontrado'); return c; }
+function gesLista_() {
+  const g = gesYo_();
+  const movs = filas_('Creditos', H_CRED).filter(x => String(x.panel) === String(g.id)).slice(-40).reverse()
+    .map(x => ({ fecha: fIso_(x.fecha), creditos: Number(x.creditos || 0), motivo: x.motivo, saldo: Number(x.saldo || 0) }));
+  return { ok: true, ges: gesInfo_(g), clientes: clientesDe_(g.id).map(panPub_), movs: movs };
+}
+function gesCrear_(r) {
+  const g = gesYo_();
+  if (g.faltaDesde) throw new Error('Tienes la cuota de este mes pendiente. Recarga créditos para crear clientes');
+  if (Number(g.creditos || 0) < 1) throw new Error('No te quedan créditos. Compra créditos para crear un cliente');
+  const res = panNuevo_(r, { padre: String(g.id), clase: 'cliente' });
+  credMov_(g, -1, 'Alta de ' + res.item.nombre + ' · ' + mesNombre_(new Date()));
+  return { ok: true, item: res.item, ges: gesInfo_(panel_(g.id)) };
+}
+function gesEditar_(r) { gesYo_(); const c = miCliente_(r.id); delete r.nombre_; return panCambia_(c, r); }
+function gesBorra_(r) {
+  gesYo_(); const c = miCliente_(r.id), nombre = c.nombre;
+  borraPanel_(c);
+  log_(r, 'Subpaneles', 'Eliminó el cliente ' + nombre + ' y todos sus datos');
+  return { ok: true, ges: gesInfo_(panel_(_P)) };
+}
+function gesComprar_(r) {
+  const g = gesYo_(), n = Math.round(Number(r.n));
+  if (!(n >= 1 && n <= 1000)) throw new Error('Elige entre 1 y 1000 créditos');
+  return { ok: true, n: n, importe: n, url: 'https://mypos.com/@' + MYPOS_TAG + '/' + n, codigo: String(g.codCred || '') };
 }
 
 /* ---------- Utilidades ---------- */

@@ -212,6 +212,18 @@ body.cliente .file .fn a{cursor:pointer}
 .lchip.ok{background:rgba(52,211,153,.15);color:#6ee7b7;border:1px solid rgba(52,211,153,.35)}
 .lchip.mal{background:rgba(248,113,113,.15);color:#fca5a5;border:1px solid rgba(248,113,113,.35)}
 .lchip.pr{background:rgba(251,191,36,.15);color:#fde68a;border:1px solid rgba(251,191,36,.35)}
+.credbox{display:flex;align-items:center;gap:14px;padding:16px;border-radius:18px;margin:6px 0 12px;background:linear-gradient(135deg,rgba(124,92,255,.22),rgba(34,211,238,.12));border:1px solid rgba(124,92,255,.4)}
+.credbox .cn{font-size:38px;font-weight:800;line-height:1}
+.credbox .cl{font-size:13px;color:var(--muted);line-height:1.45}
+.credbox .cl b{color:var(--text)}
+.kbox.warn{border-color:rgba(251,191,36,.5);background:rgba(251,191,36,.08)}
+.kbox.bad{border-color:rgba(248,113,113,.55);background:rgba(248,113,113,.08)}
+.pkids{margin:4px 0 10px 18px;padding-left:10px;border-left:2px solid var(--line2)}
+.mov{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;padding:7px 0;border-bottom:1px solid var(--line)}
+.mov b.mas{color:#6ee7b7} .mov b.men{color:#fca5a5}
+#gesAviso{padding:12px 14px;border-radius:14px;font-size:13.5px;line-height:1.5;cursor:pointer;margin-bottom:4px}
+#gesAviso.warn{background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.5);color:#fde68a}
+#gesAviso.bad{background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.55);color:#fecaca}
 .lchip.no{background:rgba(255,255,255,.07);color:var(--muted);border:1px solid var(--line2)}
 .seg2{display:flex;gap:6px;margin-bottom:14px}
 .seg2 button{flex:1;padding:10px;border-radius:12px;border:1px solid var(--line2);color:var(--muted);font-weight:700;font-size:13px;background:transparent}
@@ -533,12 +545,14 @@ body.cliente .file .fn a{cursor:pointer}
       <button class="btn sm" id="bInstall" hidden><svg class="ico"><use href="#i-down"/></svg>Instalar app</button>
       <button class="btn sm" id="bIos" hidden><svg class="ico"><use href="#i-phone"/></svg>Instalar en iPhone</button>
       <button class="btn sm" id="bShare"><svg class="ico"><use href="#i-share"/></svg>Compartir app</button>
+      <button class="btn sm" id="bCli" hidden><svg class="ico"><use href="#i-team"/></svg><span>Mis clientes</span><em class="jbadge" id="cN"></em></button>
       <button class="btn sm" id="bAjustes"><svg class="ico"><use href="#i-gear"/></svg>Ajustes</button>
       <button class="btn sm ghost" id="bOut"><svg class="ico"><use href="#i-out"/></svg>Salir</button>
     </div>
   </aside>
 
   <main class="main">
+    <div id="gesAviso" hidden></div>
     <div class="head-main">
       <div><h2 id="hTitle">—</h2><p id="hSub"></p></div>
     </div>
@@ -702,6 +716,7 @@ async function api(accion, data = {}){
     if (!j.ok){
       if (j.error === 'SESION'){ logout(true, j.msg); throw new Error(j.msg || 'Sesión caducada'); }
       if (j.error === 'SUSP'){ suspPantalla(); throw new Error('Panel suspendido'); }
+      if (j.error === 'GESTOR'){ gesPantalla(j); throw new Error('Acceso en pausa'); }
       if (j.error === 'LIC'){ throw new Error('La licencia de este panel no está activa'); }
       throw new Error(j.error || 'Error');
     }
@@ -775,6 +790,18 @@ function licPantalla(L, cerrable){
   const re = $('#licRe'); if (re) re.onclick = () => location.reload();
   const o = $('#licOut'); if (o) o.onclick = () => { d.remove(); logout(); };
 }
+function gesPantalla(j){
+  if ($('#licov')) return;
+  const d = document.createElement('div'); d.id = 'licov';
+  const asunto = encodeURIComponent('Acceso a mi panel de Trimestres IVA');
+  d.innerHTML = `<div class="lc"><div class="li">⏸️</div><h2>Acceso en pausa</h2><p>El acceso a tu panel está en pausa temporalmente. Tu documentación sigue guardada y a salvo.<br><br>Ponte en contacto con ${j.gestor ? '<b>' + esc(j.gestor) + '</b>, ' : ''}tu gestor, para reactivarlo. En cuanto lo haga, podrás volver a entrar con normalidad.</p>
+    ${j.mail ? `<a class="btn primary" href="mailto:${esc(j.mail)}?subject=${asunto}">✉️ Escribir a mi gestor</a>` : ''}
+    ${j.tel ? `<a class="btn" href="tel:${esc(String(j.tel).replace(/\s/g, ''))}">📞 Llamar a mi gestor</a>` : ''}
+    <button class="btn ghost" id="licRe">Volver a comprobar</button><button class="lnk" id="licOut">Cerrar sesión</button></div>`;
+  document.body.appendChild(d);
+  $('#licRe').onclick = () => location.reload();
+  $('#licOut').onclick = () => { d.remove(); logout(); };
+}
 function suspPantalla(){
   if ($('#licov')) return;
   const d = document.createElement('div'); d.id = 'licov';
@@ -842,6 +869,9 @@ function logout(silent, msg){
 /* Aplica quién ha entrado (rol, subpanel) y abre la app */
 async function entra(j){
   S.rol = j.rol || 'admin'; S.panel = j.panel || ''; S.nombre = j.nombre || '';
+  S.clase = j.clase || ''; S.padre = j.padre || ''; S.ges = j.ges || null;
+  $('#bCli').hidden = S.clase !== 'gestor' || S.rol !== 'admin';
+  pintaGes();
   LS.set('tri_rol', S.rol);
   document.body.classList.toggle('gestor', S.rol === 'gestor');
   document.body.classList.toggle('cliente', !!S.panel);
@@ -855,7 +885,7 @@ async function entra(j){
 async function showApp(){
   let ya = false; try{ ya = sessionStorage.getItem('tri_log') === '1'; sessionStorage.setItem('tri_log', '1'); }catch(e){}
   try{ const j = await api('yo', { registrar: !ya }); await entra(j); }
-  catch(e){ if (S.token && !/sesión|Sesión|suspendido|licencia|existe/.test(e.message)){ $('#login').hidden = true; $('#app').hidden = false; toast('Sin conexión: ' + e.message, 'err'); } }
+  catch(e){ if (S.token && !/sesión|Sesión|suspendido|licencia|existe|pausa/.test(e.message)){ $('#login').hidden = true; $('#app').hidden = false; toast('Sin conexión: ' + e.message, 'err'); } }
 }
 function verComo(id){
   S.como = id || ''; try{ id ? sessionStorage.setItem('tri_como', id) : sessionStorage.removeItem('tri_como'); }catch(e){}
@@ -1350,10 +1380,10 @@ async function abrirAjustes(){
   catch(e){ $('#ajBox').innerHTML = '<h2>Ajustes</h2><p class="sub">No se pudieron cargar: ' + esc(e.message) + '</p><div class="foot"><button type="button" class="btn" data-close>Cerrar</button></div>'; }
 }
 function renderAj(){
-  const sub = !!S.panel, principal = !sub;
+  const sub = !!S.panel, principal = !sub, ges = S.clase === 'gestor', cli = !!S.padre, unaSola = ges || cli;
   $('#ajBox').innerHTML = `
     <h2>Ajustes${sub ? ' · ' + esc(AJ.nombre || '') : ''}</h2>
-    <p class="sub">${principal ? 'Tu acceso, el de tu gestor, tus subpaneles y el registro de quién entra' : 'Tu acceso, el de tu gestor y el registro de quién entra'}</p>
+    <p class="sub">${principal ? 'Tu acceso, el de tu gestor, tus subpaneles y el registro de quién entra' : unaSola ? 'Tu acceso y el registro de quién entra' : 'Tu acceso, el de tu gestor y el registro de quién entra'}</p>
     <div class="ajsec">
       <h3>Tu acceso</h3>
       <label for="aMail">Correo</label>
@@ -1361,8 +1391,7 @@ function renderAj(){
       <label for="aAdmin">Contraseña</label>
       ${pwHTML('aAdmin', AJ.admin, '', 'new-password')}
       <p class="hint">${principal ? 'Tu contraseña no tiene requisitos. También puedes entrar sin correo con el código de Google Authenticator, o con tu llave NFC manteniendo pulsado «Entrar» 3 segundos.' : REQ + ' Si se te olvida, puedes crear otra desde «¿Olvidaste tu contraseña?».'}</p>
-    </div>
-    <div class="ajsec">
+    ${unaSola ? '<button type="submit" class="btn primary" id="aSave" style="width:100%;padding:13px;justify-content:center;margin-top:4px">Guardar acceso</button></div>' : `</div><div class="ajsec">
       <h3>Acceso de tu gestor</h3>
       <p class="hint">Entra con su correo y su contraseña. Puede ver, descargar y subir documentos, pero no puede borrar nada ni entrar en Ajustes. ${REQ}</p>
       <label for="aGMail">Correo del gestor</label>
@@ -1370,8 +1399,8 @@ function renderAj(){
       <label for="aGestor">Contraseña del gestor</label>
       ${pwHTML('aGestor', AJ.gestor, 'Contraseña del gestor')}
       <button type="submit" class="btn primary" id="aSave" style="width:100%;padding:13px;justify-content:center">Guardar accesos</button>
-    </div>
-    ${sub ? '<div class="ajsec" id="ajLic"></div>' : '<div class="ajsec" id="ajTotp"></div><div class="ajsec" id="ajLlaves"></div><div class="ajsec" id="ajPan"></div>'}
+    </div>`}
+    ${ges ? '<div class="ajsec" id="ajGes"></div>' : cli ? '' : sub ? '<div class="ajsec" id="ajLic"></div>' : '<div class="ajsec" id="ajTotp"></div><div class="ajsec" id="ajLlaves"></div><div class="ajsec" id="ajPan"></div>'}
     <div class="ajsec">
       <h3>Registro de accesos</h3>
       <p class="hint">Cada vez que alguien entra, sube, descarga o quita un documento queda apuntado aquí${principal ? ' (y en la pestaña «Accesos» del Sheet)' : ''}.</p>
@@ -1380,7 +1409,7 @@ function renderAj(){
     </div>
     <div class="foot"><button type="button" class="btn" data-close>Cerrar</button></div>`;
   regQ = ''; renderReg();
-  if (sub) ajLic(); else { ajTotp(); ajLlaves(); ajPaneles(); }
+  if (ges) ajGes(); else if (sub) ajLic(); else { ajTotp(); ajLlaves(); ajPaneles(); }
 }
 function cuando(iso){
   const d = new Date(iso); if (isNaN(d)) return '';
@@ -1400,7 +1429,7 @@ $('#bAjustes').onclick = abrirAjustes;
 $('#mAj').addEventListener('click', e => { const b = e.target.closest('#regf button'); if (!b) return; regQ = b.dataset.q; $$('#regf button').forEach(x => x.classList.toggle('on', x === b)); renderReg(); });
 $('#fAj').addEventListener('submit', async e => {
   e.preventDefault();
-  const admin = $('#aAdmin').value.trim(), gestor = $('#aGestor').value.trim(), gestorMail = $('#aGMail').value.trim(), email = $('#aMail').value.trim();
+  const admin = $('#aAdmin').value.trim(), gestor = ($('#aGestor') || { value: '' }).value.trim(), gestorMail = ($('#aGMail') || { value: '' }).value.trim(), email = $('#aMail').value.trim();
   if (gestor && gestor === admin){ toast('Las dos contraseñas tienen que ser distintas', 'err'); return; }
   const b = $('#aSave'); b.disabled = true; b.textContent = 'Guardando…';
   try{
@@ -1408,7 +1437,7 @@ $('#fAj').addEventListener('submit', async e => {
     toast('🔒 Accesos guardados');
     AJ = await api('ajustesVer'); REG = AJ.registro || []; renderReg();
   }catch(err){ toast(err.message, 'err'); }
-  finally{ b.disabled = false; b.textContent = 'Guardar accesos'; }
+  finally{ b.disabled = false; b.textContent = $('#aGestor') ? 'Guardar accesos' : 'Guardar acceso'; }
 });
 
 /* --- Licencia del subpanel (lo ve el cliente) --- */
@@ -1463,15 +1492,15 @@ async function ajPaneles(){
   let r; try{ r = await api('panLista'); }catch(e){ el.innerHTML = '<h3>🏢 Subpaneles</h3><p class="hint">No se pudieron cargar: ' + esc(e.message) + '</p>'; return; }
   PANS = r.paneles; VINC = r.vinculada;
   if (!$('#ajPan')) return;
-  const chip = p => { if (!p.licencia) return '<span class="lchip no">SIN LICENCIA</span>'; if (p.tipo === 'vitalicia') return '<span class="lchip ok">VITALICIA</span>'; if (p.licEstado === 'vencida' || p.licEstado === 'bloqueada') return '<span class="lchip mal">' + (p.licEstado === 'vencida' ? 'VENCIDA' : 'BLOQUEADA') + '</span>'; return '<span class="lchip ok">MENSUAL</span>'; };
+  const chip = p => { if (p.clase === 'gestor') return '<span class="lchip pr">GESTOR</span>' + (p.faltaDesde ? '<span class="lchip mal">SIN CRÉDITOS</span>' : ''); if (p.padre) return ''; if (!p.licencia) return '<span class="lchip no">SIN LICENCIA</span>'; if (p.tipo === 'vitalicia') return '<span class="lchip ok">VITALICIA</span>'; if (p.licEstado === 'vencida' || p.licEstado === 'bloqueada') return '<span class="lchip mal">' + (p.licEstado === 'vencida' ? 'VENCIDA' : 'BLOQUEADA') + '</span>'; return '<span class="lchip ok">MENSUAL</span>'; };
   el.innerHTML = `<h3>🏢 Subpaneles</h3>
     <p class="hint">Paneles para tus clientes, con licencia mensual en tu programa de Licencias. Cada cliente solo ve lo suyo, no puede abrir carpetas de Drive y usa los iconos genéricos. Empiezan con 15 días de prueba.</p>
     ${VINC ? '' : '<div class="kbox"><p class="kt">⚠️ Esta app aún no está vinculada con tu programa de Licencias. Sin el vínculo puedes crear subpaneles, pero no sus licencias.</p><button type="button" class="btn" id="pVinc" style="width:100%;justify-content:center">Vincular con Licencias</button></div>'}
-    <button type="button" class="btn" id="pVer" style="width:100%;justify-content:center;margin-bottom:8px">👁 Ver subpaneles registrados (${PANS.length})</button>
-    <div id="pLista" hidden>${PANS.length ? PANS.map(p => `<div class="pcard${p.estado === 'suspendido' ? ' susp' : ''}"><div class="pi">${esc((p.nombre || '?').charAt(0).toUpperCase())}</div><div class="pt"><b>${esc(p.nombre)}${chip(p)}${p.estado === 'suspendido' ? '<span class="lchip mal">SUSPENDIDO</span>' : ''}</b>
+    <button type="button" class="btn" id="pVer" style="width:100%;justify-content:center;margin-bottom:8px">👁 Ver subpaneles registrados (${PANS.filter(p => !p.padre).length})</button>
+    <div id="pLista" hidden>${PANS.filter(p => !p.padre).length ? PANS.filter(p => !p.padre).map(p => `<div class="pcard${p.estado === 'suspendido' ? ' susp' : ''}"><div class="pi">${esc((p.nombre || '?').charAt(0).toUpperCase())}</div><div class="pt"><b>${esc(p.nombre)}${chip(p)}${p.estado === 'suspendido' ? '<span class="lchip mal">SUSPENDIDO</span>' : ''}</b>
       <small>${esc(p.email)}${p.telefono ? ' · ' + esc(p.telefono) : ''}</small>
-      <small>${p.licencia ? 'Licencia ' + esc(p.licencia) + (p.tipo !== 'vitalicia' && p.precio ? ' · ' + eur(Number(p.precio) || 0) + '/mes' : '') + (p.vence ? ' · vence ' + fEs(p.vence) : '') : 'Licencia sin crear'} · ${p.tareas} tareas · ${p.docs} docs${p.gestor ? ' · gestor ✓' : ''}</small>
-      <div class="pa"><button type="button" class="btn primary" data-pa="entrar" data-id="${esc(p.id)}">Entrar</button><button type="button" class="btn" data-pa="editar" data-id="${esc(p.id)}">Editar</button><button type="button" class="btn" data-pa="lic" data-id="${esc(p.id)}">Licencia</button><button type="button" class="btn danger" data-pa="borrar" data-id="${esc(p.id)}">Eliminar</button><button type="button" class="btn ghost" data-pa="estado" data-id="${esc(p.id)}">${p.estado === 'suspendido' ? 'Reactivar' : 'Suspender'}</button></div></div></div>`).join('') : '<div class="kbox"><p class="kt" style="margin:0">Todavía no tienes subpaneles.</p></div>'}</div>
+      <small>${p.clase === 'gestor' ? p.clientes + ' cliente' + (p.clientes === 1 ? '' : 's') + ' · ' + p.creditos + ' crédito' + (p.creditos === 1 ? '' : 's') + ' · código ' + esc(p.codCred) : p.licencia ? 'Licencia ' + esc(p.licencia) + (p.tipo !== 'vitalicia' && p.precio ? ' · ' + eur(Number(p.precio) || 0) + '/mes' : '') + (p.vence ? ' · vence ' + fEs(p.vence) : '') : 'Licencia sin crear'} · ${p.tareas} tareas · ${p.docs} docs${p.gestor ? ' · gestor ✓' : ''}</small>
+      <div class="pa"><button type="button" class="btn primary" data-pa="entrar" data-id="${esc(p.id)}">Entrar</button><button type="button" class="btn" data-pa="editar" data-id="${esc(p.id)}">Editar</button>${p.clase === 'gestor' ? `<button type="button" class="btn" data-pa="cred" data-id="${esc(p.id)}">Créditos</button><button type="button" class="btn" data-pa="kids" data-id="${esc(p.id)}">Clientes (${p.clientes})</button>` : `<button type="button" class="btn" data-pa="lic" data-id="${esc(p.id)}">Licencia</button>`}<button type="button" class="btn danger" data-pa="borrar" data-id="${esc(p.id)}">Eliminar</button><button type="button" class="btn ghost" data-pa="estado" data-id="${esc(p.id)}">${p.estado === 'suspendido' ? 'Reactivar' : 'Suspender'}</button></div></div></div>${p.clase === 'gestor' ? `<div class="pkids" id="kids-${esc(p.id)}" hidden>${PANS.filter(k => k.padre === p.id).map(k => `<div class="pcard"><div class="pi">${esc((k.nombre || '?').charAt(0).toUpperCase())}</div><div class="pt"><b>${esc(k.nombre)}</b><small>${esc(k.email)} · ${k.tareas} tareas · ${k.docs} docs</small><div class="pa"><button type="button" class="btn primary" data-pa="entrar" data-id="${esc(k.id)}">Entrar</button><button type="button" class="btn danger" data-pa="borrar" data-id="${esc(k.id)}">Eliminar</button></div></div></div>`).join('') || '<p class="hint">Todavía no ha creado clientes.</p>'}</div>` : ''}`).join('') : '<div class="kbox"><p class="kt" style="margin:0">Todavía no tienes subpaneles.</p></div>'}</div>
     <button type="button" class="btn primary" id="pNuevo" style="width:100%;padding:13px;justify-content:center;margin-top:4px">＋ Nuevo subpanel</button>`;
   $('#pNuevo').onclick = () => panForm();
   $('#pVer').onclick = () => { const l = $('#pLista'); l.hidden = !l.hidden; };
@@ -1481,12 +1510,21 @@ async function ajPaneles(){
     if (b.dataset.pa === 'entrar') verComo(p.id);
     if (b.dataset.pa === 'editar') panForm(p);
     if (b.dataset.pa === 'lic') licForm(p);
+    if (b.dataset.pa === 'cred') credForm(p);
+    if (b.dataset.pa === 'kids'){ const k = $('#kids-' + p.id); if (k) k.hidden = !k.hidden; }
+    if (b.dataset.pa === 'borrar' && p.clase === 'gestor') return confirmar('¿Eliminar al gestor ' + p.nombre + ' para siempre?', 'Se borrarán su panel y sus ' + p.clientes + ' clientes, con todas sus tareas, documentos de Drive, accesos y su saldo de ' + p.creditos + ' créditos. No se puede deshacer.', async () => { try{ await api('panBorra', { id: p.id }); toast('Gestor eliminado'); ajPaneles(); }catch(e){ toast(e.message, 'err'); } }, 'Eliminar para siempre');
     if (b.dataset.pa === 'borrar') confirmar('¿Eliminar ' + p.nombre + ' para siempre?', 'Se borrarán el subpanel, el acceso de su cliente y de su gestor, sus ' + p.tareas + ' tareas, sus ' + p.docs + ' documentos de Drive y su registro de accesos. No se puede deshacer. La licencia seguirá en tu programa de Licencias: cancélala allí si ya no la necesitas.', async () => { try{ await api('panBorra', { id: p.id }); toast('Subpanel eliminado'); ajPaneles(); }catch(e){ toast(e.message, 'err'); } }, 'Eliminar para siempre');
     if (b.dataset.pa === 'estado') { const sus = p.estado !== 'suspendido'; confirmar(sus ? '¿Suspender ' + p.nombre + '?' : '¿Reactivar ' + p.nombre + '?', sus ? 'Ni el cliente ni su gestor podrán entrar hasta que lo reactives. Sus documentos no se borran.' : 'El cliente y su gestor podrán volver a entrar.', async () => { try{ await api('panEstado', { id: p.id, estado: sus ? 'suspendido' : 'activo' }); toast(sus ? 'Subpanel suspendido' : 'Subpanel reactivado'); ajPaneles(); }catch(e){ toast(e.message, 'err'); } }, sus ? 'Suspender' : 'Reactivar'); }
   });
 }
 /** Consulta en el programa de Licencias los subpaneles con vencimiento de 90 días o más y ofrece eliminarlos. */
 async function revisaCaducados(){
+  if (!PANS || !PANS.length){ try{ const r = await api('panLista'); PANS = r.paneles; VINC = r.vinculada; }catch(e){ return; } }
+  const gsc = PANS.filter(p => p.clase === 'gestor' && p.faltaDesde && Date.now() - new Date(p.faltaDesde) >= 93 * 864e5);
+  if (gsc.length){
+    const p = gsc[0], dias = Math.floor((Date.now() - new Date(p.faltaDesde)) / 864e5) - 3;
+    return confirmar('¿Eliminar al gestor ' + p.nombre + '?', p.nombre + ' lleva ' + dias + ' días sin recargar créditos (sus clientes están bloqueados desde el ' + fEs(new Date(new Date(p.faltaDesde).getTime() + 3 * 864e5).toISOString()) + '). Se borrarán su panel y sus ' + p.clientes + ' clientes con todos sus datos. No se puede deshacer.', async () => { try{ await api('panBorra', { id: p.id, auto: true }); toast('Gestor eliminado'); PANS = []; }catch(x){ toast(x.message, 'err'); } }, 'Eliminar para siempre');
+  }
   const cand = (PANS || []).filter(p => p.licencia && p.tipo !== 'vitalicia' && p.vence && Date.now() - new Date(p.vence) >= 90 * 86400000);
   for (const p of cand){
     let e; try{ e = await licEstadoDe(p.licencia); }catch(x){ continue; }
@@ -1498,6 +1536,119 @@ async function revisaCaducados(){
       return;
     }
   }
+}
+/* ======================== PANEL DE GESTOR (créditos) ======================== */
+const plural = (n, a, b) => n + ' ' + (n === 1 ? a : b);
+function pintaGes(){
+  const el = $('#gesAviso'), g = S.ges; if (!el) return;
+  const cn = $('#cN'); if (cn) cn.textContent = g ? g.creditos : '';
+  if (!g || S.rol !== 'admin'){ el.hidden = true; return; }
+  let t = '', c = '';
+  if (g.faltaDesde && g.bloqueado){ c = 'bad'; t = `⛔ <b>Tus clientes no pueden entrar.</b> Tu saldo no cubre la cuota de este mes: te ${g.falta === 1 ? 'falta' : 'faltan'} <b>${plural(g.falta, 'crédito', 'créditos')}</b>. Recarga y sus paneles volverán a funcionar al momento. <u>Recargar ahora</u>`; }
+  else if (g.faltaDesde){ c = 'bad'; t = `⚠️ <b>Te ${g.falta === 1 ? 'falta' : 'faltan'} ${plural(g.falta, 'crédito', 'créditos')}</b> para la cuota de este mes. Recarga antes del <b>${fEs(g.bloqueo)}</b> o tus clientes no podrán entrar en sus paneles. <u>Recargar ahora</u>`; }
+  else if (g.clientes && g.creditos < g.clientes){ c = 'warn'; t = `💡 El día 1 se descontarán <b>${plural(g.clientes, 'crédito', 'créditos')}</b> (uno por cliente) y tienes <b>${g.creditos}</b>. Recarga antes para que tus clientes no se queden sin acceso. <u>Comprar créditos</u>`; }
+  el.className = c; el.innerHTML = t; el.hidden = !t;
+}
+$('#gesAviso').onclick = () => abrirClientes();
+$('#bCli').onclick = () => abrirClientes();
+function ajGes(){
+  const el = $('#ajGes'), g = AJ.ges || S.ges; if (!el || !g) return;
+  el.innerHTML = `<h3>💼 Créditos y clientes</h3><div class="credbox"><div class="cn">${g.creditos}</div><div class="cl"><b>${plural(g.creditos, 'crédito disponible', 'créditos disponibles')}</b><br>${plural(g.clientes, 'cliente', 'clientes')} · 1 crédito (1 €) por cliente y mes</div></div><button type="button" class="btn primary" id="agCli" style="width:100%;justify-content:center">Abrir Mis clientes</button>`;
+  $('#agCli').onclick = () => { closeM(); abrirClientes(); };
+}
+let GES = null;
+async function abrirClientes(){
+  gen('<h2>👥 Mis clientes</h2><div class="skel" style="height:140px;margin-top:14px"></div>');
+  try{ GES = await api('gesLista'); }catch(e){ $('#genBox').innerHTML = '<h2>👥 Mis clientes</h2><p class="sub">No se pudieron cargar: ' + esc(e.message) + '</p><div class="foot"><button class="btn" data-close>Cerrar</button></div>'; return; }
+  S.ges = GES.ges; pintaGes(); pintaClientes();
+}
+function pintaClientes(){
+  const g = GES.ges, cl = GES.clientes, puede = !g.faltaDesde && g.creditos >= 1;
+  const aviso = g.faltaDesde ? `<div class="kbox bad"><p class="kt" style="margin:0">${g.bloqueado ? '⛔ <b>Tus clientes están bloqueados.</b>' : '⚠️ <b>Cuota pendiente.</b> Tienes hasta el <b>' + fEs(g.bloqueo) + '</b>.'} Te ${g.falta === 1 ? 'falta' : 'faltan'} <b>${plural(g.falta, 'crédito', 'créditos')}</b> para cubrir a tus ${plural(g.clientes, 'cliente', 'clientes')}.</p></div>`
+    : g.clientes && g.creditos < g.clientes ? `<div class="kbox warn"><p class="kt" style="margin:0">💡 El día 1 se descontarán ${plural(g.clientes, 'crédito', 'créditos')} y tienes ${g.creditos}. Recarga antes para que nadie se quede sin acceso.</p></div>` : '';
+  $('#genBox').innerHTML = `<h2>👥 Mis clientes</h2>
+    <p class="sub">Crea los paneles de tus clientes para que te preparen su documentación de cada trimestre. Cada cliente consume 1 crédito al mes.</p>
+    <div class="credbox"><div class="cn">${g.creditos}</div><div class="cl"><b>${plural(g.creditos, 'crédito disponible', 'créditos disponibles')}</b><br>${plural(g.clientes, 'cliente', 'clientes')} · el día 1 se descuenta 1 crédito por cliente</div></div>
+    ${aviso}
+    <div class="row2" style="margin-bottom:12px"><button type="button" class="btn primary" id="gcComprar" style="justify-content:center">🎟️ Comprar créditos</button><button type="button" class="btn" id="gcNuevo" style="justify-content:center"${puede ? '' : ' disabled title="Necesitas créditos"'}>＋ Nuevo cliente</button></div>
+    ${puede ? '' : `<p class="hint" style="margin-top:-4px">${g.faltaDesde ? 'Recarga créditos para poder crear clientes.' : 'Necesitas al menos 1 crédito para crear un cliente.'}</p>`}
+    ${cl.length ? cl.map(c => `<div class="pcard${g.bloqueado ? ' susp' : ''}"><div class="pi">${esc((c.nombre || '?').charAt(0).toUpperCase())}</div><div class="pt"><b>${esc(c.nombre)}${g.bloqueado ? '<span class="lchip mal">BLOQUEADO</span>' : ''}</b><small>${esc(c.email)}${c.telefono ? ' · ' + esc(c.telefono) : ''}</small><small>${c.tareas} tareas · ${c.docs} documentos</small>
+      <div class="pa"><button type="button" class="btn primary" data-gc="entrar" data-id="${esc(c.id)}">Entrar</button><button type="button" class="btn" data-gc="editar" data-id="${esc(c.id)}">Editar</button><button type="button" class="btn danger" data-gc="borrar" data-id="${esc(c.id)}">Eliminar</button></div></div></div>`).join('') : '<div class="kbox"><p class="kt" style="margin:0">Todavía no tienes clientes. Crea el primero con «＋ Nuevo cliente».</p></div>'}
+    ${GES.movs.length ? `<details style="margin-top:10px"><summary class="hint" style="cursor:pointer">Movimientos de créditos</summary>${GES.movs.map(m => `<div class="mov"><span>${esc(m.motivo)}<br><small style="color:var(--muted)">${esc(cuando(m.fecha))}</small></span><span style="text-align:right"><b class="${m.creditos > 0 ? 'mas' : 'men'}">${m.creditos > 0 ? '+' : ''}${m.creditos}</b><br><small style="color:var(--muted)">saldo ${m.saldo}</small></span></div>`).join('')}</details>` : ''}
+    <div class="foot"><button class="btn" data-close>Cerrar</button></div>`;
+  $('#gcComprar').onclick = () => comprarForm();
+  if (puede) $('#gcNuevo').onclick = () => gesForm();
+  $$('#genBox [data-gc]').forEach(b => b.onclick = () => {
+    const c = cl.find(x => x.id === b.dataset.id); if (!c) return;
+    if (b.dataset.gc === 'entrar'){ closeM(); verComo(c.id); }
+    if (b.dataset.gc === 'editar') gesForm(c);
+    if (b.dataset.gc === 'borrar') confirmar('¿Eliminar a ' + c.nombre + ' para siempre?', 'Se borrarán su panel, su acceso, sus ' + c.tareas + ' tareas y sus ' + c.docs + ' documentos. No se puede deshacer y no se devuelve el crédito de este mes.', async () => { try{ await api('gesBorra', { id: c.id }); toast('Cliente eliminado'); abrirClientes(); }catch(e){ toast(e.message, 'err'); } }, 'Eliminar para siempre');
+  });
+}
+function gesForm(c){
+  const nuevo = !c, g = GES.ges;
+  gen(`<h2>${nuevo ? 'Nuevo cliente' : 'Editar ' + esc(c.nombre)}</h2>
+    <p class="sub">${nuevo ? 'Tu cliente entrará con este correo y esta contraseña, y podrá cambiarla en sus Ajustes.' : 'Datos de acceso de tu cliente.'}</p>
+    <label for="gfN">Nombre del cliente o empresa</label><div class="field"><input id="gfN" value="${esc(c ? c.nombre : '')}" maxlength="50" placeholder="Ej: Talleres García"></div>
+    <div class="row2"><div><label for="gfM">Correo</label><div class="field"><input id="gfM" type="email" value="${esc(c ? c.email : '')}" autocomplete="off"></div></div><div><label for="gfT">Teléfono</label><div class="field"><input id="gfT" inputmode="tel" value="${esc(c ? c.telefono : '')}"></div></div></div>
+    <label for="gfC">Contraseña</label>
+    <div class="field pw"><input id="gfC" type="text" value="${esc(c ? c.clave : claveAzar())}" autocomplete="off"><button type="button" class="iconbtn eye" id="gfGen" title="Generar otra">🎲</button></div>
+    <p class="lhint" style="margin-top:-8px!important">${REQ}</p>
+    ${nuevo ? `<div class="kbox"><p class="kt" style="margin:0">🎟️ Se descontará <b>1 crédito</b> por este mes. Te quedarán <b>${g.creditos - 1}</b>.</p></div><label class="chk2"><input type="checkbox" id="gfAv" checked> Enviarle un correo con sus datos de acceso</label>` : ''}
+    <div class="foot"><button class="btn" id="gfX">Volver</button><button class="btn primary" id="gfOk">${nuevo ? 'Crear cliente' : 'Guardar'}</button></div>`);
+  $('#gfGen').onclick = () => { $('#gfC').value = claveAzar(); };
+  $('#gfX').onclick = () => pintaClientes();
+  $('#gfOk').onclick = async () => {
+    const b = $('#gfOk'); b.disabled = true; b.textContent = nuevo ? 'Creando…' : 'Guardando…';
+    const d = { nombre: $('#gfN').value.trim(), email: $('#gfM').value.trim(), telefono: $('#gfT').value.trim(), clave: $('#gfC').value.trim() };
+    try{
+      if (nuevo) await api('gesCrear', Object.assign(d, { avisar: $('#gfAv').checked })); else await api('gesEditar', Object.assign({ id: c.id }, d));
+      toast(nuevo ? '👤 Cliente creado' : 'Cliente guardado'); abrirClientes();
+    }catch(e){ toast(e.message, 'err'); b.disabled = false; b.textContent = nuevo ? 'Crear cliente' : 'Guardar'; }
+  };
+}
+function comprarForm(){
+  const g = GES.ges, sug = Math.max(g.clientes - g.creditos + (g.faltaDesde ? 0 : g.clientes), g.falta, 10);
+  gen(`<h2>🎟️ Comprar créditos</h2>
+    <p class="sub">Cada crédito vale 1 € y mantiene activo a un cliente durante un mes. Tienes ${plural(g.clientes, 'cliente', 'clientes')}${g.falta ? ' y te ' + (g.falta === 1 ? 'falta ' : 'faltan ') + plural(g.falta, 'crédito', 'créditos') + ' para la cuota pendiente' : ''}.</p>
+    <label for="cfN">¿Cuántos créditos quieres?</label>
+    <div class="field"><input id="cfN" type="number" inputmode="numeric" min="1" max="1000" step="1" value="${sug}"></div>
+    <div class="credbox"><div class="cn" id="cfE">${sug} €</div><div class="cl"><b>Total a pagar</b><br>1 crédito = 1 €</div></div>
+    <div class="foot"><button class="btn" id="cfX">Volver</button><button class="btn primary" id="cfOk">Continuar al pago</button></div>`);
+  const n = () => Math.max(0, Math.floor(Number($('#cfN').value) || 0));
+  $('#cfN').oninput = () => { $('#cfE').textContent = n() + ' €'; };
+  $('#cfX').onclick = () => pintaClientes();
+  $('#cfOk').onclick = async () => {
+    const b = $('#cfOk'); b.disabled = true;
+    try{
+      const r = await api('gesComprar', { n: n() });
+      gen(`<h2>💳 Paga ${r.importe} €</h2>
+        <p class="sub">Paga con tarjeta en myPOS. Es importante que escribas tu código en el <b>motivo del pago</b>: así tus ${r.n} créditos se cargarán solos en unos minutos y te llegará un correo de confirmación.</p>
+        <div class="kbox" style="text-align:center"><p class="kt">Tu código para el motivo del pago</p><div class="cod" id="cfCod" style="font-family:ui-monospace,monospace;font-size:22px;font-weight:800;letter-spacing:.08em;cursor:pointer">${esc(r.codigo)}</div><p class="kt" style="margin:8px 0 0">Toca el código para copiarlo</p></div>
+        <a class="btn primary" href="${esc(r.url)}" target="_blank" rel="noopener" style="width:100%;padding:14px;justify-content:center">Pagar ${r.importe} € con myPOS</a>
+        <div class="foot"><button class="btn" id="cfV">Volver a Mis clientes</button></div>`);
+      $('#cfCod').onclick = () => navigator.clipboard.writeText(r.codigo).then(() => toast('Código copiado'));
+      $('#cfV').onclick = () => abrirClientes();
+    }catch(e){ toast(e.message, 'err'); b.disabled = false; }
+  };
+}
+/* tú: sumar o quitar créditos a un gestor */
+function credForm(p){
+  gen(`<h2>Créditos de ${esc(p.nombre)}</h2>
+    <p class="sub">Saldo actual: <b>${plural(p.creditos, 'crédito', 'créditos')}</b> · ${plural(p.clientes, 'cliente', 'clientes')} · código de pago <b>${esc(p.codCred)}</b>. Sus compras por myPOS se cargan solas; aquí puedes sumar o quitar a mano (por ejemplo, si te paga en efectivo).</p>
+    ${p.faltaDesde ? '<div class="kbox bad"><p class="kt" style="margin:0">Tiene la cuota de este mes pendiente desde el ' + fEs(p.faltaDesde) + '.</p></div>' : ''}
+    <div class="seg2" id="crSig"><button type="button" data-v="1" class="on">＋ Sumar</button><button type="button" data-v="-1">− Quitar</button></div>
+    <label for="crN">Créditos</label><div class="field"><input id="crN" type="number" inputmode="numeric" min="1" step="1" value="10"></div>
+    <label for="crM">Motivo <span style="text-transform:none;letter-spacing:0;font-weight:500">opcional</span></label><div class="field"><input id="crM" maxlength="120" placeholder="Ej: pago en efectivo"></div>
+    <div class="foot"><button class="btn" data-close>Cancelar</button><button class="btn primary" id="crOk">Guardar</button></div>`);
+  bindSeg('crSig');
+  $('#crOk').onclick = async () => {
+    const n = Math.floor(Number($('#crN').value) || 0) * Number(segVal('crSig'));
+    if (!n) return toast('Pon cuántos créditos', 'err');
+    const b = $('#crOk'); b.disabled = true;
+    try{ await api('panCreditos', { id: p.id, n, motivo: $('#crM').value.trim() }); closeM(); toast('🎟️ Créditos guardados'); ajPaneles(); }
+    catch(e){ toast(e.message, 'err'); b.disabled = false; }
+  };
 }
 function claveAzar(){ const a = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ', n = '23456789'; let s = ''; for (let i = 0; i < 7; i++) s += a.charAt(Math.floor(Math.random() * a.length)); for (let i = 0; i < 3; i++) s += n.charAt(Math.floor(Math.random() * n.length)); return s; }
 function tipoSeg(id, val){ return `<div class="seg2" id="${id}"><button type="button" data-v="mensual" class="${val !== 'vitalicia' ? 'on' : ''}">Mensual</button><button type="button" data-v="vitalicia" class="${val === 'vitalicia' ? 'on' : ''}">Vitalicia</button></div>`; }
@@ -1512,17 +1663,25 @@ function panForm(p){
     <label for="pfC">Contraseña</label>
     <div class="field pw"><input id="pfC" type="text" value="${esc(p ? p.clave : claveAzar())}" autocomplete="off"><button type="button" class="iconbtn eye" id="pfGen" title="Generar otra">🎲</button></div>
     <p class="lhint" style="margin-top:-8px!important">${REQ}</p>
-    ${nuevo ? `<label>Licencia</label>${tipoSeg('pfTipo')}<div class="row2" id="pfPrecios"><div><label for="pfP">Precio al mes (€)</label><div class="field"><input id="pfP" inputmode="decimal" placeholder="Ej: 9,90"></div></div><div><label for="pfD">Descuento (€) <span style="text-transform:none;letter-spacing:0;font-weight:500">opcional</span></label><div class="field"><input id="pfD" inputmode="decimal" placeholder="0"></div></div></div>
-    <p class="lhint" id="pfHint" style="margin-top:-6px!important">Empieza con 15 días de prueba gratis. Si pones descuento, el cliente verá el precio tachado y lo que paga.</p>
+    ${nuevo ? `<label>Tipo de cliente</label><div class="seg2" id="pfClase"><button type="button" data-v="" class="on">🏢 Empresa · licencia</button><button type="button" data-v="gestor">💼 Gestor · créditos</button></div>
+    <p class="lhint" id="pfClaseH" style="margin-top:-6px!important">Prepara su propia documentación trimestral para su gestor. Paga una licencia mensual.</p>
+    <div id="pfLicBox"><label>Licencia</label>${tipoSeg('pfTipo')}<div class="row2" id="pfPrecios"><div><label for="pfP">Precio al mes (€)</label><div class="field"><input id="pfP" inputmode="decimal" placeholder="Ej: 9,90"></div></div><div><label for="pfD">Descuento (€) <span style="text-transform:none;letter-spacing:0;font-weight:500">opcional</span></label><div class="field"><input id="pfD" inputmode="decimal" placeholder="0"></div></div></div>
+    <p class="lhint" id="pfHint" style="margin-top:-6px!important">Empieza con 15 días de prueba gratis. Si pones descuento, el cliente verá el precio tachado y lo que paga.</p></div>
     <label class="chk2"><input type="checkbox" id="pfAv" checked> Enviarle un correo con sus datos de acceso</label>` : ''}
     <div class="foot"><button class="btn" data-close>Cancelar</button><button class="btn primary" id="pfOk">${nuevo ? 'Crear subpanel' : 'Guardar'}</button></div>`);
   $('#pfGen').onclick = () => { $('#pfC').value = claveAzar(); };
+  if (nuevo) bindSeg('pfClase', v => { $('#pfLicBox').hidden = v === 'gestor'; $('#pfClaseH').textContent = v === 'gestor' ? 'Crea los paneles de sus clientes. Sin licencia: paga con créditos, 1 crédito (1 €) por cliente y mes. Una sola contraseña.' : 'Prepara su propia documentación trimestral para su gestor. Paga una licencia mensual.'; });
   if (nuevo) bindSeg('pfTipo', v => { $('#pfPrecios').hidden = v === 'vitalicia'; $('#pfHint').textContent = v === 'vitalicia' ? 'Licencia vitalicia: sin pagos. Puedes pasarla a mensual cuando quieras.' : 'Empieza con 15 días de prueba gratis. Si pones descuento, el cliente verá el precio tachado y lo que paga.'; });
   $('#pfOk').onclick = async () => {
     const b = $('#pfOk'); b.disabled = true;
     const d = { nombre: $('#pfN').value.trim(), email: $('#pfM').value.trim(), telefono: $('#pfT').value.trim(), clave: $('#pfC').value.trim() };
     try{
       if (!nuevo){ await api('panEditar', Object.assign({ id: p.id }, d)); closeM(); toast('Subpanel guardado'); ajPaneles(); return; }
+      if (segVal('pfClase') === 'gestor'){
+        b.textContent = 'Creando…';
+        await api('panCrear', Object.assign(d, { clase: 'gestor', avisar: $('#pfAv').checked }));
+        toast('💼 Panel de gestor creado'); closeM(); ajPaneles(); return;
+      }
       const tipo = segVal('pfTipo'), precio = (($('#pfP') || {}).value || '').replace(',', '.').trim(), descuento = (($('#pfD') || {}).value || '').replace(',', '.').trim();
       if (tipo === 'mensual' && !(Number(precio) > 0)) throw new Error('Pon el precio al mes');
       if (descuento && Number(descuento) >= Number(precio)) throw new Error('El descuento tiene que ser menor que el precio');
